@@ -8,23 +8,94 @@ from datetime import datetime, timezone
 from google import genai
 from google.genai import types
 
-ARTISTS = [
-    "RÜFÜS DU SOL",
-    "Adriatique",
-    "Monolink",
-    "Bedouin",
-    "WhoMadeWho",
-    "ODESZA",
-    "Franky Rizardo",
-    "FISHER",
-    "Fred again..",
-    "Adam Ten",
-    "PAWSA",
-    "Elderbrook",
-]
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
+ARTISTS_PATH = "artists.yml"
 EVENTS_PATH = "events.json"
 GEOCODE_CACHE = {}
+
+DEFAULT_COLORS = [
+    "#38BDF8",
+    "#A855F7",
+    "#F59E0B",
+    "#EC4899",
+    "#10B981",
+    "#6366F1",
+    "#F97316",
+    "#EF4444",
+    "#14B8A6",
+    "#8B5CF6",
+    "#FACC15",
+    "#FB7185",
+    "#A3E635",
+    "#22D3EE",
+    "#E879F9",
+]
+
+
+def _parse_simple_yaml_artists(text):
+    """Parse a YAML artists list without requiring third-party PyYAML."""
+    artists = []
+    in_artists_block = False
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if re.match(r"^artists\s*:", line):
+            in_artists_block = True
+            inline = line.split(":", 1)[1].strip()
+            if inline.startswith("[") and inline.endswith("]"):
+                for part in inline[1:-1].split(","):
+                    cleaned = part.strip().strip("\"'")
+                    if cleaned:
+                        artists.append(cleaned)
+            continue
+        if line.startswith("- "):
+            if in_artists_block or not artists:
+                item = line[2:].strip()
+                if item and item[0] in ("\"", "'") and item[-1] == item[0]:
+                    item = item[1:-1]
+                elif " #" in item:
+                    item = item.split(" #", 1)[0].strip()
+                if item:
+                    artists.append(item)
+        elif in_artists_block and ":" in line:
+            break
+    return artists
+
+
+def load_artists(path=ARTISTS_PATH):
+    """Load tracked artist names from artists.yml."""
+    if not os.path.exists(path):
+        raise FileNotFoundError(f"Artists config file not found: {path}")
+    with open(path, "r", encoding="utf-8") as f:
+        raw_text = f.read()
+
+    if yaml is not None:
+        config = yaml.safe_load(raw_text) or {}
+        if isinstance(config, list):
+            raw_list = config
+        elif isinstance(config, dict):
+            raw_list = config.get("artists", [])
+        else:
+            raise ValueError(f"Invalid structure in {path}: expected a mapping or list.")
+    else:
+        raw_list = _parse_simple_yaml_artists(raw_text)
+
+    artists = []
+    seen = set()
+    for item in raw_list:
+        name = str(item).strip()
+        if name and name not in seen:
+            artists.append(name)
+            seen.add(name)
+
+    if not artists:
+        raise ValueError(f"No artists found in {path}.")
+    return artists
 
 
 def load_current_data():
@@ -65,7 +136,7 @@ def geocode_location(venue, city, country):
             + urllib.parse.quote(q)
         )
         req = urllib.request.Request(
-            url, headers={"User-Agent": "tour-radar-updater/1.1"}
+            url, headers={"User-Agent": "tour-radar-updater/1.2"}
         )
         try:
             with urllib.request.urlopen(req, timeout=10) as resp:
@@ -105,7 +176,7 @@ def archive_past_events(upcoming_events, existing_past_events, today_str):
     for ev in upcoming_events:
         start_str = str(ev.get("date", "")).strip()
         effective_end = get_effective_end_date(ev)
-        if not start_str or start_str > TARGET_YEAR_END:
+        if not start_str or start_str < TARGET_YEAR_START or start_str > TARGET_YEAR_END:
             continue
         if effective_end and effective_end < cutoff_start:
             newly_past.append(ev)
@@ -127,27 +198,37 @@ def archive_past_events(upcoming_events, existing_past_events, today_str):
     return still_upcoming, past_sorted
 
 
-def fetch_latest_events(current_data):
+def fetch_latest_events(current_data, artists=None):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
+
+    artists = artists if artists is not None else load_artists()
+    tracked_set = set(artists)
 
     client = genai.Client(api_key=api_key)
     now_utc = datetime.now(timezone.utc)
     today_str = now_utc.strftime("%Y-%m-%d")
     cutoff_start = max(today_str, TARGET_YEAR_START)
 
+    existing_artists = {
+        k: v for k, v in current_data.get("artists", {}).items() if k in tracked_set
+    }
+    existing_events = [
+        ev for ev in current_data.get("events", []) if ev.get("artist") in tracked_set
+    ]
+
     prompt = f"""
 Today's date is {today_str}. This radar tracks strictly 2027 tour dates ({cutoff_start} through {TARGET_YEAR_END}).
 Search the web for all currently announced upcoming 2027 tour dates, club shows, residencies, and festival appearances (between {cutoff_start} and {TARGET_YEAR_END}) for these artists:
-{json.dumps(ARTISTS)}
+{json.dumps(artists, ensure_ascii=False)}
 
 Here is the existing JSON state:
-{json.dumps({"artists": current_data.get("artists", {}), "events": current_data.get("events", [])}, ensure_ascii=False)}
+{json.dumps({"artists": existing_artists, "events": existing_events}, ensure_ascii=False)}
 
 Instructions:
-1. Include ONLY 2027 events with dates between "{cutoff_start}" and "{TARGET_YEAR_END}". Exclude all 2026 dates and any dates earlier than "{cutoff_start}".
-2. Update each artist's "status" ("active" if they have upcoming 2027 dates between "{cutoff_start}" and "{TARGET_YEAR_END}", otherwise "tba") and concise "note" summarizing their 2027 tour status. Preserve each artist's existing hex "color".
+1. Include ONLY 2027 events for artists in the list above with dates between "{cutoff_start}" and "{TARGET_YEAR_END}". Exclude all 2026 dates and any dates earlier than "{cutoff_start}".
+2. Update each artist's "status" ("active" if they have upcoming 2027 dates between "{cutoff_start}" and "{TARGET_YEAR_END}", otherwise "tba") and concise "note" summarizing their 2027 tour status. Preserve each artist's existing hex "color" (or assign a distinct vibrant hex color if new).
 3. For multi-day festival appearances, include "end_date" in "YYYY-MM-DD" format alongside "date" (start date in "YYYY-MM-DD") and human-readable "display_date" (e.g., "Mar 17–21, 2027").
 4. Return ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
 {{
@@ -189,11 +270,13 @@ Instructions:
 
     parsed = json.loads(match.group(0))
     raw_events = parsed.get("events", [])
-    artists_meta = parsed.get("artists", current_data.get("artists", {}))
+    parsed_artists = parsed.get("artists", {})
 
-    # Populate missing coordinates via Nominatim
+    # Populate missing coordinates via Nominatim for tracked artists
     hydrated_events = []
     for ev in raw_events:
+        if ev.get("artist") not in tracked_set:
+            continue
         lat = ev.get("lat")
         lng = ev.get("lng")
         if lat in (None, 0, 0.0) or lng in (None, 0, 0.0):
@@ -207,7 +290,7 @@ Instructions:
             hydrated_events.append(ev)
 
     # Archive any events whose date/end_date has passed prior to today_str
-    combined_for_check = current_data.get("events", []) + hydrated_events
+    combined_for_check = existing_events + hydrated_events
     dedup_upcoming = {}
     for ev in combined_for_check:
         k = ev.get("id") or (
@@ -223,13 +306,27 @@ Instructions:
 
     upcoming_events.sort(key=lambda e: (e.get("date", ""), e.get("artist", "")))
 
-    # Sync artist active/tba status based on filtered upcoming events
+    # Build ordered artists metadata synced with artists.yml
     active_artists = {ev.get("artist") for ev in upcoming_events}
-    for artist_name, meta in artists_meta.items():
-        if artist_name in active_artists:
-            meta["status"] = "active"
-        else:
-            meta["status"] = "tba"
+    artists_meta = {}
+    for idx, artist_name in enumerate(artists):
+        prev = existing_artists.get(artist_name, {})
+        updated_entry = parsed_artists.get(artist_name, {})
+        color = (
+            prev.get("color")
+            or updated_entry.get("color")
+            or DEFAULT_COLORS[idx % len(DEFAULT_COLORS)]
+        )
+        note = (
+            updated_entry.get("note")
+            or prev.get("note")
+            or "Monitoring for 2027 tour announcements"
+        )
+        artists_meta[artist_name] = {
+            "color": color,
+            "status": "active" if artist_name in active_artists else "tba",
+            "note": note,
+        }
 
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     old_events_json = json.dumps(current_data.get("events", []), sort_keys=True)
