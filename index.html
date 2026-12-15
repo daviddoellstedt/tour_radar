@@ -247,6 +247,40 @@
  background: rgba(30, 41, 59, 0.9);
  transform: translateX(2px);
  }
+ .event-card.past {
+ opacity: 0.58;
+ border-left-color: #64748b;
+ background: rgba(15, 23, 42, 0.45);
+ }
+ .event-card.past:hover {
+ opacity: 0.85;
+ background: rgba(30, 41, 59, 0.72);
+ }
+ .past-badge {
+ display: inline-block;
+ font-size: 10px;
+ text-transform: uppercase;
+ letter-spacing: 0.5px;
+ color: #94a3b8;
+ background: rgba(148, 163, 184, 0.14);
+ border: 1px solid rgba(148, 163, 184, 0.25);
+ padding: 1px 5px;
+ border-radius: 4px;
+ margin-left: 6px;
+ vertical-align: middle;
+ }
+ .feed-divider {
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ font-size: 11px;
+ text-transform: uppercase;
+ letter-spacing: 0.6px;
+ color: var(--muted);
+ margin-top: 6px;
+ padding: 6px 4px 2px;
+ border-top: 1px solid var(--border);
+ }
  .event-top {
  display: flex;
  justify-content: space-between;
@@ -435,6 +469,63 @@
  window.addEventListener("resize", syncMinZoom);
 
 
+ function getTodayISO() {
+ const now = new Date();
+ const y = now.getFullYear();
+ const m = String(now.getMonth() + 1).padStart(2, "0");
+ const d = String(now.getDate()).padStart(2, "0");
+ return `${y}-${m}-${d}`;
+ }
+
+ function getEffectiveEndISO(ev) {
+ if (ev.end_date && /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date) && ev.end_date >= ev.date) {
+ return ev.end_date;
+ }
+ if (ev.display_date && ev.date) {
+ const [yStr, mStr, dStr] = ev.date.split("-");
+ const year = Number(yStr);
+ const startMonth = Number(mStr);
+ const startDay = Number(dStr);
+ const disp = ev.display_date.trim();
+ const crossMatch = disp.match(/^([A-Za-z]{3})\s+(\d{1,2})\s*[–-]\s*([A-Za-z]{3})\s+(\d{1,2})/);
+ const sameMatch = disp.match(/^([A-Za-z]{3})\s+(\d{1,2})\s*[–-]\s*(\d{1,2})/);
+ if (crossMatch) {
+ const m1 = MONTHS_MAP[crossMatch[1].toLowerCase()];
+ const d1 = Number(crossMatch[2]);
+ const m2 = MONTHS_MAP[crossMatch[3].toLowerCase()];
+ const d2 = Number(crossMatch[4]);
+ if (m1 === startMonth && d1 === startDay && m2) {
+ return `${year}-${pad2(m2)}-${pad2(d2)}`;
+ }
+ } else if (sameMatch) {
+ const m1 = MONTHS_MAP[sameMatch[1].toLowerCase()];
+ const d1 = Number(sameMatch[2]);
+ const d2 = Number(sameMatch[3]);
+ if (m1 === startMonth && d1 === startDay && d2 >= d1) {
+ return `${year}-${pad2(m1)}-${pad2(d2)}`;
+ }
+ }
+ }
+ return ev.date;
+ }
+
+ function isEventPast(ev, todayISO) {
+ const endISO = getEffectiveEndISO(ev);
+ return Boolean(endISO && endISO < todayISO);
+ }
+
+ function getAll2027Events() {
+ const mapById = new Map();
+ const activeList = Array.isArray(appData.events) ? appData.events : [];
+ const pastList = Array.isArray(appData.past_events) ? appData.past_events : [];
+ [...pastList, ...activeList].forEach(ev => {
+ if (!ev || !ev.date || ev.date < "2027-01-01" || ev.date > "2027-12-31") return;
+ const key = ev.id || `${ev.artist}|${ev.date}|${ev.city}`;
+ mapById.set(key, ev);
+ });
+ return Array.from(mapById.values()).sort((a, b) => a.date.localeCompare(b.date));
+ }
+
  const MONTHS_MAP = {
  jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
  jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
@@ -601,8 +692,10 @@
  }
 
  function initUI() {
+ const todayISO = getTodayISO();
+ const upcoming2027 = getAll2027Events().filter(e => !isEventPast(e, todayISO));
  const crossoverBar = document.getElementById("crossoverBar");
- const crossovers = [...new Set(appData.events.filter(e => e.date >= "2027-01-01" && e.date <= "2027-12-31").map(e => e.crossover).filter(Boolean))];
+ const crossovers = [...new Set(upcoming2027.map(e => e.crossover).filter(Boolean))];
  crossovers.forEach(cx => {
  const btn = document.createElement("button");
  btn.className = "chip";
@@ -623,7 +716,7 @@
  const grid = document.getElementById("artistGrid");
  grid.innerHTML = "";
 
- const events2027 = appData.events.filter(e => e.date >= "2027-01-01" && e.date <= "2027-12-31");
+ const events2027 = upcoming2027;
  const allBtn = document.createElement("button");
  allBtn.className = "artist-pill active";
  allBtn.dataset.artist = "ALL";
@@ -712,10 +805,18 @@
  function filterEvents() {
  const baseDate = new Date();
  baseDate.setHours(0, 0, 0, 0);
- return appData.events.filter(ev => {
+ const todayISO = getTodayISO();
+ const isSingleArtistRoute = selectedArtists.size === 1 && !selectedCrossover;
+
+ return getAll2027Events().filter(ev => {
  if (!ev.date || ev.date < "2027-01-01" || ev.date > "2027-12-31") return false;
  if (selectedArtists.size > 0 && !selectedArtists.has(ev.artist)) return false;
  if (selectedCrossover && ev.crossover !== selectedCrossover) return false;
+
+ const past = isEventPast(ev, todayISO);
+ // Keep general/multi-artist views strictly upcoming; show completed trail only in single-artist route view
+ if (past && !isSingleArtistRoute) return false;
+
  if (searchQuery) {
  const hay = `${ev.artist} ${ev.city} ${ev.country} ${ev.venue} ${ev.event_name} ${ev.crossover || ""}`.toLowerCase();
  if (!hay.includes(searchQuery)) return false;
@@ -768,25 +869,50 @@
  routeLayer.clearLayers();
  markerIndex.clear();
 
- const filtered = filterEvents();
- document.getElementById("visibleCount").textContent = `${filtered.length} show${filtered.length === 1 ? "" : "s"}`;
+ const todayISO = getTodayISO();
+ const filtered = filterEvents().map(ev => ({
+ ...ev,
+ isPast: isEventPast(ev, todayISO)
+ }));
+ const upcomingFiltered = filtered.filter(ev => !ev.isPast);
+ const pastFiltered = filtered.filter(ev => ev.isPast);
+
+ const countEl = document.getElementById("visibleCount");
+ if (pastFiltered.length > 0) {
+ countEl.textContent = `${upcomingFiltered.length} upcoming • ${pastFiltered.length} past`;
+ } else {
+ countEl.textContent = `${upcomingFiltered.length} show${upcomingFiltered.length === 1 ? "" : "s"}`;
+ }
 
  const plotted = spiderfyCoords(filtered);
  const latLngs = [];
 
  plotted.forEach(ev => {
- const color = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
+ const baseColor = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
+ const pinColor = ev.isPast ? "#64748b" : baseColor;
+ const pinSize = ev.isPast ? 10 : 14;
+ const pinAnchor = pinSize / 2;
+ const pinStyle = ev.isPast
+ ? `width:${pinSize}px;height:${pinSize}px;border-radius:50%;background:${pinColor};border:1.5px solid #080c14;opacity:0.55;`
+ : `width:${pinSize}px;height:${pinSize}px;border-radius:50%;background:${pinColor};border:2px solid #080c14;box-shadow:0 0 12px ${pinColor};`;
+
  const icon = L.divIcon({
  className: "custom-pin",
- html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2px solid #080c14;box-shadow:0 0 12px ${color};"></div>`,
- iconSize: [14, 14],
- iconAnchor: [7, 7]
+ html: `<div style="${pinStyle}"></div>`,
+ iconSize: [pinSize, pinSize],
+ iconAnchor: [pinAnchor, pinAnchor]
  });
 
- const marker = L.marker([ev.plotLat, ev.plotLng], { icon }).addTo(markerLayer);
+ const marker = L.marker([ev.plotLat, ev.plotLng], {
+ icon,
+ zIndexOffset: ev.isPast ? -200 : 100
+ }).addTo(markerLayer);
+
  const popupEl = document.createElement("div");
  popupEl.innerHTML = `
- <div style="color:${color};font-weight:700;font-size:13px;">${ev.artist}</div>
+ <div style="color:${ev.isPast ? "#94a3b8" : baseColor};font-weight:700;font-size:13px;">
+ ${ev.artist}${ev.isPast ? `<span class="past-badge">Completed</span>` : ""}
+ </div>
  <div style="font-weight:600;margin:2px 0;">${ev.event_name}</div>
  <div>${ev.display_date}</div>
  <div style="color:#94a3b8;">${ev.venue} • ${ev.city}, ${ev.country}</div>
@@ -808,14 +934,22 @@
  .filter(e => e.artist === artistName)
  .sort((a, b) => a.date.localeCompare(b.date));
  if (artistEvents.length > 1) {
- const color = (appData.artists[artistName] && appData.artists[artistName].color) || "#38bdf8";
- const pathCoords = artistEvents.map(e => [e.plotLat, e.plotLng]);
- L.polyline(pathCoords, {
- color,
- weight: 2,
- opacity: 0.75,
+ const activeColor = (appData.artists[artistName] && appData.artists[artistName].color) || "#38bdf8";
+ for (let i = 0; i < artistEvents.length - 1; i++) {
+ const fromEv = artistEvents[i];
+ const toEv = artistEvents[i + 1];
+ // Segment between two past stops is gray; transition leg to an upcoming stop stays active artist color
+ const isCompletedLeg = fromEv.isPast && toEv.isPast;
+ L.polyline(
+ [[fromEv.plotLat, fromEv.plotLng], [toEv.plotLat, toEv.plotLng]],
+ {
+ color: isCompletedLeg ? "#64748b" : activeColor,
+ weight: isCompletedLeg ? 1.5 : 2,
+ opacity: isCompletedLeg ? 0.42 : 0.78,
  dashArray: "6, 6"
- }).addTo(routeLayer);
+ }
+ ).addTo(routeLayer);
+ }
  }
  });
  }
@@ -823,9 +957,10 @@
  const feed = document.getElementById("eventFeed");
  feed.innerHTML = "";
 
+ const all2027 = getAll2027Events();
  Object.entries(appData.artists).forEach(([name, meta]) => {
- const has2027Shows = appData.events.some(e => e.artist === name && e.date >= "2027-01-01" && e.date <= "2027-12-31");
- if ((!has2027Shows || meta.status === "tba") && (selectedArtists.size === 0 || selectedArtists.has(name))) {
+ const hasUpcoming2027 = all2027.some(e => e.artist === name && !isEventPast(e, todayISO));
+ if ((!hasUpcoming2027 || meta.status === "tba") && (selectedArtists.size === 0 || selectedArtists.has(name))) {
  const tba = document.createElement("div");
  tba.className = "tba-card";
  tba.innerHTML = `<strong>${name} — Radar Active (TBA)</strong><p>${meta.note}</p>`;
@@ -833,14 +968,16 @@
  }
  });
 
- filtered.forEach(ev => {
+ function appendEventCard(ev) {
  const color = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
  const card = document.createElement("div");
- card.className = "event-card";
- card.style.setProperty("--card-color", color);
+ card.className = `event-card${ev.isPast ? " past" : ""}`;
+ card.style.setProperty("--card-color", ev.isPast ? "#64748b" : color);
  card.innerHTML = `
  <div class="event-top">
- <span class="event-artist" style="color:${color}">${ev.artist}</span>
+ <span class="event-artist" style="color:${ev.isPast ? "#94a3b8" : color}">
+ ${ev.artist}${ev.isPast ? `<span class="past-badge">Past</span>` : ""}
+ </span>
  <span class="event-date">${ev.display_date}</span>
  </div>
  <div class="event-title">${ev.event_name}</div>
@@ -869,7 +1006,18 @@
  }
  };
  feed.appendChild(card);
- });
+ }
+
+ upcomingFiltered.forEach(appendEventCard);
+
+ if (pastFiltered.length > 0) {
+ const divider = document.createElement("div");
+ divider.className = "feed-divider";
+ divider.innerHTML = `<span>Completed 2027 Stops (${pastFiltered.length})</span>`;
+ feed.appendChild(divider);
+ // Show most recent completed shows first in the past section
+ [...pastFiltered].reverse().forEach(appendEventCard);
+ }
 
  if (fitBounds && latLngs.length > 0) {
  map.fitBounds(L.latLngBounds(latLngs), { padding: [50, 50], maxZoom: 6 });
