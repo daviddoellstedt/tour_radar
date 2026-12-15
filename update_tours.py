@@ -1,8 +1,10 @@
 import json
 import os
+import re
 import time
+import urllib.parse
+import urllib.request
 from datetime import datetime, timezone
-import requests
 from google import genai
 from google.genai import types
 
@@ -21,75 +23,158 @@ ARTISTS = [
     "Elderbrook",
 ]
 
-NOMINATIM_URL = "https://nominatim.openstreetmap.org/search"
-USER_AGENT = "GlobalTourRadar/1.0 (github-actions-updater)"
+EVENTS_PATH = "events.json"
+GEOCODE_CACHE = {}
 
 
-def geocode_venue(venue: str, city: str, country: str, cache: dict) -> tuple[float, float] | None:
-    key = f"{city}|{country}".lower().strip()
-    if key in cache:
-        return cache[key]
+def load_current_data():
+    if not os.path.exists(EVENTS_PATH):
+        return {
+            "last_checked": "",
+            "last_updated": "",
+            "artists": {},
+            "events": [],
+            "past_events": [],
+        }
+    with open(EVENTS_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    data.setdefault("artists", {})
+    data.setdefault("events", [])
+    data.setdefault("past_events", [])
+    for ev in data["events"]:
+        if ev.get("lat") is not None and ev.get("lng") is not None:
+            key = f"{ev.get('venue', '')}|{ev.get('city', '')}|{ev.get('country', '')}".lower()
+            GEOCODE_CACHE[key] = (float(ev["lat"]), float(ev["lng"]))
+    return data
 
-    for query in [f"{venue}, {city}, {country}", f"{city}, {country}"]:
+
+def geocode_location(venue, city, country):
+    key = f"{venue}|{city}|{country}".lower()
+    if key in GEOCODE_CACHE:
+        return GEOCODE_CACHE[key]
+
+    queries = [
+        f"{venue}, {city}, {country}",
+        f"{city}, {country}",
+    ]
+    for q in queries:
+        if not q.strip(", "):
+            continue
+        url = (
+            "https://nominatim.openstreetmap.org/search?format=json&limit=1&q="
+            + urllib.parse.quote(q)
+        )
+        req = urllib.request.Request(
+            url, headers={"User-Agent": "tour-radar-updater/1.1"}
+        )
         try:
-            resp = requests.get(
-                NOMINATIM_URL,
-                params={"q": query, "format": "json", "limit": 1},
-                headers={"User-Agent": USER_AGENT},
-                timeout=15,
-            )
-            resp.raise_for_status()
-            data = resp.json()
-            if data:
-                coords = (float(data[0]["lat"]), float(data[0]["lon"]))
-                cache[key] = coords
-                time.sleep(1.1)
-                return coords
-        except Exception as exc:
-            print(f"Geocode warning for '{query}': {exc}")
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                results = json.loads(resp.read().decode("utf-8"))
+                if results:
+                    lat = round(float(results[0]["lat"]), 4)
+                    lng = round(float(results[0]["lon"]), 4)
+                    GEOCODE_CACHE[key] = (lat, lng)
+                    time.sleep(1.1)
+                    return lat, lng
+        except Exception:
+            pass
         time.sleep(1.1)
-    return None
+
+    return None, None
 
 
-def fetch_latest_events(existing_data: dict) -> dict:
+def get_effective_end_date(ev):
+    """Return YYYY-MM-DD end date for multi-day festivals if present, else start date."""
+    start_str = str(ev.get("date", "")).strip()
+    end_str = str(ev.get("end_date", "")).strip()
+    if re.match(r"^\d{4}-\d{2}-\d{2}$", end_str):
+        return end_str
+    return start_str
+
+
+TARGET_YEAR_START = "2027-01-01"
+TARGET_YEAR_END = "2027-12-31"
+
+
+def archive_past_events(upcoming_events, existing_past_events, today_str):
+    """Keep strictly 2027 upcoming events (date >= max(today, 2027-01-01) and <= 2027-12-31); archive past/pre-2027 shows."""
+    cutoff_start = max(today_str, TARGET_YEAR_START)
+    still_upcoming = []
+    newly_past = []
+
+    for ev in upcoming_events:
+        start_str = str(ev.get("date", "")).strip()
+        effective_end = get_effective_end_date(ev)
+        if not start_str or start_str > TARGET_YEAR_END:
+            continue
+        if effective_end and effective_end < cutoff_start:
+            newly_past.append(ev)
+        else:
+            still_upcoming.append(ev)
+
+    archived_map = {}
+    for ev in existing_past_events + newly_past:
+        dedup_key = ev.get("id") or (
+            f"{ev.get('artist', '').lower()}|{ev.get('date', '')}|{ev.get('city', '').lower()}"
+        )
+        archived_map[dedup_key] = ev
+
+    past_sorted = sorted(
+        archived_map.values(),
+        key=lambda e: (e.get("date", ""), e.get("artist", "")),
+        reverse=True,
+    )
+    return still_upcoming, past_sorted
+
+
+def fetch_latest_events(current_data):
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
 
     client = genai.Client(api_key=api_key)
-    today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    now_utc = datetime.now(timezone.utc)
+    today_str = now_utc.strftime("%Y-%m-%d")
+    cutoff_start = max(today_str, TARGET_YEAR_START)
 
     prompt = f"""
-Today's date is {today_str}.
-Search for all officially announced upcoming concert and festival tour dates over the next 12 months
-for these 12 artists: {", ".join(ARTISTS)}.
+Today's date is {today_str}. This radar tracks strictly 2027 tour dates ({cutoff_start} through {TARGET_YEAR_END}).
+Search the web for all currently announced upcoming 2027 tour dates, club shows, residencies, and festival appearances (between {cutoff_start} and {TARGET_YEAR_END}) for these artists:
+{json.dumps(ARTISTS)}
 
-Return ONLY valid JSON (no markdown fences) matching this exact structure:
+Here is the existing JSON state:
+{json.dumps({"artists": current_data.get("artists", {}), "events": current_data.get("events", [])}, ensure_ascii=False)}
+
+Instructions:
+1. Include ONLY 2027 events with dates between "{cutoff_start}" and "{TARGET_YEAR_END}". Exclude all 2026 dates and any dates earlier than "{cutoff_start}".
+2. Update each artist's "status" ("active" if they have upcoming 2027 dates between "{cutoff_start}" and "{TARGET_YEAR_END}", otherwise "tba") and concise "note" summarizing their 2027 tour status. Preserve each artist's existing hex "color".
+3. For multi-day festival appearances, include "end_date" in "YYYY-MM-DD" format alongside "date" (start date in "YYYY-MM-DD") and human-readable "display_date" (e.g., "Mar 17–21, 2027").
+4. Return ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
 {{
   "artists": {{
-    "<Artist Name>": {{
-      "status": "active" or "tba",
-      "note": "Brief 1-sentence tour status summary"
-    }}
+    "Artist Name": {{"color": "#HEX", "status": "active", "note": "Summary"}}
   }},
   "events": [
     {{
-      "artist": "<Exact artist name from list>",
+      "id": "slug-yyyy-mm-dd",
+      "artist": "Artist Name",
       "date": "YYYY-MM-DD",
-      "display_date": "MMM D, YYYY",
-      "city": "City, State/Region",
+      "end_date": "YYYY-MM-DD",
+      "display_date": "Mon D, YYYY",
+      "city": "City",
       "country": "Country",
       "venue": "Venue Name",
-      "event_name": "Tour or Festival Name",
-      "crossover": "Shared festival name if multiple artists from list play there, else empty string"
+      "event_name": "Event or Tour Name",
+      "lat": 0.0,
+      "lng": 0.0,
+      "crossover": ""
     }}
   ]
 }}
-Only include upcoming events on or after {today_str}.
 """
 
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model="gemini-3.1-flash-lite",
         contents=prompt,
         config=types.GenerateContentConfig(
             tools=[types.Tool(google_search=types.GoogleSearch())],
@@ -97,56 +182,76 @@ Only include upcoming events on or after {today_str}.
         ),
     )
 
-    raw = response.text.strip()
-    if raw.startswith("```"):
-        raw = raw.split("\n", 1)[1].rsplit("```", 1)[0].strip()
-    parsed = json.loads(raw)
+    raw_text = (response.text or "").strip()
+    match = re.search(r"\{[\s\S]*\}", raw_text)
+    if not match:
+        raise ValueError(f"Model response did not contain valid JSON: {raw_text[:300]}")
 
-    coord_cache = {}
-    for ev in existing_data.get("events", []):
-        k = f"{ev['city']}|{ev['country']}".lower().strip()
-        coord_cache[k] = (ev["lat"], ev["lng"])
+    parsed = json.loads(match.group(0))
+    raw_events = parsed.get("events", [])
+    artists_meta = parsed.get("artists", current_data.get("artists", {}))
 
-    artists_meta = existing_data.get("artists", {})
-    for name, info in parsed.get("artists", {}).items():
-        if name in artists_meta:
-            artists_meta[name]["status"] = info.get("status", artists_meta[name]["status"])
-            artists_meta[name]["note"] = info.get("note", artists_meta[name]["note"])
+    # Populate missing coordinates via Nominatim
+    hydrated_events = []
+    for ev in raw_events:
+        lat = ev.get("lat")
+        lng = ev.get("lng")
+        if lat in (None, 0, 0.0) or lng in (None, 0, 0.0):
+            g_lat, g_lng = geocode_location(
+                ev.get("venue", ""), ev.get("city", ""), ev.get("country", "")
+            )
+            if g_lat is not None and g_lng is not None:
+                ev["lat"] = g_lat
+                ev["lng"] = g_lng
+        if ev.get("lat") is not None and ev.get("lng") is not None:
+            hydrated_events.append(ev)
 
-    enriched_events = []
-    for idx, ev in enumerate(parsed.get("events", [])):
-        coords = geocode_venue(ev.get("venue", ""), ev.get("city", ""), ev.get("country", ""), coord_cache)
-        if not coords:
-            continue
-        slug = ev["artist"][:3].lower().replace(" ", "")
-        enriched_events.append({
-            "id": f"{slug}-{ev['date']}-{idx}",
-            "artist": ev["artist"],
-            "date": ev["date"],
-            "display_date": ev.get("display_date", ev["date"]),
-            "city": ev["city"],
-            "country": ev["country"],
-            "venue": ev.get("venue", "TBA"),
-            "event_name": ev.get("event_name", ev["artist"]),
-            "lat": round(coords[0], 4),
-            "lng": round(coords[1], 4),
-            "crossover": ev.get("crossover", ""),
-        })
+    # Archive any events whose date/end_date has passed prior to today_str
+    combined_for_check = current_data.get("events", []) + hydrated_events
+    dedup_upcoming = {}
+    for ev in combined_for_check:
+        k = ev.get("id") or (
+            f"{ev.get('artist', '').lower()}|{ev.get('date', '')}|{ev.get('city', '').lower()}"
+        )
+        dedup_upcoming[k] = ev
 
-    enriched_events.sort(key=lambda x: (x["date"], x["artist"]))
+    upcoming_events, past_events = archive_past_events(
+        list(dedup_upcoming.values()),
+        current_data.get("past_events", []),
+        today_str,
+    )
+
+    upcoming_events.sort(key=lambda e: (e.get("date", ""), e.get("artist", "")))
+
+    # Sync artist active/tba status based on filtered upcoming events
+    active_artists = {ev.get("artist") for ev in upcoming_events}
+    for artist_name, meta in artists_meta.items():
+        if artist_name in active_artists:
+            meta["status"] = "active"
+        else:
+            meta["status"] = "tba"
+
+    now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    old_events_json = json.dumps(current_data.get("events", []), sort_keys=True)
+    new_events_json = json.dumps(upcoming_events, sort_keys=True)
+    events_changed = old_events_json != new_events_json
 
     return {
-        "last_updated": datetime.now(timezone.utc).isoformat(),
+        "last_checked": now_iso,
+        "last_updated": now_iso if events_changed else (current_data.get("last_updated") or now_iso),
         "artists": artists_meta,
-        "events": enriched_events if enriched_events else existing_data.get("events", []),
+        "events": upcoming_events,
+        "past_events": past_events,
     }
 
 
 if __name__ == "__main__":
-    with open("events.json", "r", encoding="utf-8") as f:
-        current = json.load(f)
-
+    current = load_current_data()
     updated = fetch_latest_events(current)
-    with open("events.json", "w", encoding="utf-8") as f:
+    with open(EVENTS_PATH, "w", encoding="utf-8") as f:
         json.dump(updated, f, indent=2, ensure_ascii=False)
-    print(f"Updated events.json with {len(updated['events'])} events.")
+        f.write("\n")
+    print(
+        f"Checked at {updated['last_checked']}: "
+        f"{len(updated['events'])} upcoming, {len(updated['past_events'])} archived."
+    )
