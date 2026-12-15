@@ -1,431 +1,106 @@
 {
-  "last_updated": "2026-12-15T00:36:50.224638+00:00",
+  "last_updated": "2026-12-15T00:49:26.023742+00:00",
   "artists": {
     "RÜFÜS DU SOL": {
       "color": "#38BDF8",
       "status": "active",
-      "note": "RÜFÜS DU SOL is actively touring with extensive international and upcoming 2026 stadium and festival tour legs."
+      "note": "Actively playing select electronic music events and localized tour stops."
     },
     "Adriatique": {
       "color": "#A855F7",
-      "status": "active",
-      "note": "Adriatique maintains an active global tour schedule with major club and festival dates across Europe and the Americas."
+      "status": "tba",
+      "note": "Tour dates are currently being finalized with no major scheduled runs announced."
     },
     "Monolink": {
       "color": "#F59E0B",
-      "status": "active",
-      "note": "Monolink is actively performing live electronic and club sets worldwide."
+      "status": "tba",
+      "note": "Tour information and future scheduling are currently pending announcements."
     },
     "Bedouin": {
       "color": "#EC4899",
-      "status": "active",
-      "note": "Bedouin is actively touring internationally with their signature SAGA concept and major festival appearances."
+      "status": "tba",
+      "note": "No upcoming tour dates have been officially published at this time."
     },
     "WhoMadeWho": {
       "color": "#10B981",
-      "status": "active",
-      "note": "WhoMadeWho is actively touring globally with hybrid live electronic sets and major festival stops."
+      "status": "tba",
+      "note": "Upcoming performance dates are currently unannounced."
     },
     "ODESZA": {
       "color": "#6366F1",
-      "status": "active",
-      "note": "ODESZA is active with selected high-profile festival sets and residency appearances."
+      "status": "tba",
+      "note": "Currently between major tours following the conclusion of their final tour cycle."
     },
     "Franky Rizardo": {
       "color": "#F97316",
-      "status": "active",
-      "note": "Franky Rizardo is actively touring globally with his FLOW concept and major house music events."
+      "status": "tba",
+      "note": "Tour schedule updates are currently unavailable."
     },
     "FISHER": {
       "color": "#EF4444",
       "status": "active",
-      "note": "FISHER is actively touring worldwide with major headline festival and club performances."
+      "note": "Maintaining an active international touring and residency schedule."
     },
     "Fred again..": {
       "color": "#14B8A6",
-      "status": "active",
-      "note": "Fred again.. continues active touring and surprise performance rollouts globally."
+      "status": "tba",
+      "note": "Currently taking a break from touring after wrapping up major cycles."
     },
     "Adam Ten": {
       "color": "#8B5CF6",
-      "status": "active",
-      "note": "Adam Ten is actively touring the international underground electronic and festival circuit."
+      "status": "tba",
+      "note": "Future tour dates are pending official scheduling announcements."
     },
     "PAWSA": {
       "color": "#FACC15",
-      "status": "active",
-      "note": "PAWSA is actively touring globally with prominent house and techno festival dates."
+      "status": "tba",
+      "note": "Specific upcoming concert dates have not yet been released."
     },
     "Elderbrook": {
       "color": "#FB7185",
-      "status": "active",
-      "note": "Elderbrook is actively touring with upcoming international dates and a 2027 album tour."
+      "status": "tba",
+      "note": "Tour dates are currently unannounced for the upcoming period."
     }
   },
   "events": [
     {
-      "id": "adr-2026-12-18-0",
-      "artist": "Adriatique",
-      "date": "2026-12-18",
-      "display_date": "Dec 18, 2026",
-      "city": "Saint-Denis, IDF",
-      "country": "France",
-      "venue": "Cité du Cinéma",
-      "event_name": "Adriatique Showcase",
-      "lat": 48.9225,
-      "lng": 2.3365,
-      "crossover": ""
-    },
-    {
-      "id": "ada-2026-12-19-19",
-      "artist": "Adam Ten",
-      "date": "2026-12-19",
-      "display_date": "Dec 19, 2026",
-      "city": "Zürich",
-      "country": "Switzerland",
-      "venue": "Kaufleuten",
-      "event_name": "Adam Ten Live in Zürich",
-      "lat": 47.3718,
-      "lng": 8.5349,
-      "crossover": ""
-    },
-    {
-      "id": "adr-2026-12-19-1",
-      "artist": "Adriatique",
-      "date": "2026-12-19",
-      "display_date": "Dec 19, 2026",
-      "city": "Marrakech",
-      "country": "Morocco",
-      "venue": "Zona",
-      "event_name": "Zona Showcase",
-      "lat": 31.6295,
-      "lng": -7.9811,
-      "crossover": ""
-    },
-    {
-      "id": "eld-2026-12-19-25",
-      "artist": "Elderbrook",
-      "date": "2026-12-19",
-      "display_date": "Dec 19, 2026",
-      "city": "South Lake Tahoe, CA",
-      "country": "United States",
-      "venue": "Heavenly Valley",
-      "event_name": "Elderbrook DJ Set",
-      "lat": 38.9401,
-      "lng": -119.9454,
-      "crossover": ""
-    },
-    {
-      "id": "ada-2026-12-27-20",
-      "artist": "Adam Ten",
-      "date": "2026-12-27",
-      "display_date": "Dec 27, 2026",
-      "city": "Santa Catarina",
-      "country": "Brazil",
-      "venue": "Surreal Park",
-      "event_name": "Surreal Park Showcase",
-      "lat": -27.0628,
-      "lng": -51.115,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2026-12-27-16",
-      "artist": "FISHER",
-      "date": "2026-12-27",
-      "display_date": "Dec 27, 2026",
-      "city": "Washington, DC",
-      "country": "United States",
-      "venue": "Echostage",
-      "event_name": "FISHER [NYW]",
-      "lat": 38.9199,
-      "lng": -76.9724,
-      "crossover": ""
-    },
-    {
-      "id": "mon-2026-12-29-3",
-      "artist": "Monolink",
-      "date": "2026-12-29",
-      "display_date": "Dec 29, 2026",
-      "city": "Camboriú, SC",
-      "country": "Brazil",
-      "venue": "Green Valley",
-      "event_name": "Green Valley Summer",
-      "lat": -27.037,
-      "lng": -48.6266,
-      "crossover": ""
-    },
-    {
-      "id": "paw-2026-12-29-22",
-      "artist": "PAWSA",
-      "date": "2026-12-29",
-      "display_date": "Dec 29, 2026",
-      "city": "El Gouna",
-      "country": "Egypt",
-      "venue": "Du Port El Gouna",
-      "event_name": "Recap Festival 2026",
-      "lat": 27.3942,
-      "lng": 33.6782,
-      "crossover": "Recap Festival"
-    },
-    {
-      "id": "bed-2026-12-30-6",
-      "artist": "Bedouin",
-      "date": "2026-12-30",
-      "display_date": "Dec 30, 2026",
-      "city": "El Gouna",
-      "country": "Egypt",
-      "venue": "Cubix By P+US",
-      "event_name": "Recap Festival 2026",
-      "lat": 27.3942,
-      "lng": 33.6782,
-      "crossover": "Recap Festival"
-    },
-    {
-      "id": "eld-2026-12-30-26",
-      "artist": "Elderbrook",
-      "date": "2026-12-30",
-      "display_date": "Dec 30, 2026",
-      "city": "Kabupaten Badung",
-      "country": "Indonesia",
-      "venue": "Finns Beach Club",
-      "event_name": "Elderbrook Bali DJ Set",
-      "lat": -8.6668,
-      "lng": 115.1394,
-      "crossover": ""
-    },
-    {
-      "id": "adr-2026-12-31-2",
-      "artist": "Adriatique",
-      "date": "2026-12-31",
-      "display_date": "Dec 31, 2026",
-      "city": "Miami Beach, FL",
-      "country": "United States",
-      "venue": "LIV Nightclub Miami",
-      "event_name": "New Year's Eve Celebration",
-      "lat": 25.8177,
-      "lng": -80.1224,
-      "crossover": ""
-    },
-    {
-      "id": "bed-2026-12-31-7",
-      "artist": "Bedouin",
-      "date": "2026-12-31",
-      "display_date": "Dec 31, 2026",
-      "city": "Dubai",
-      "country": "United Arab Emirates",
-      "venue": "Be Beach DXB",
-      "event_name": "Bedouin NYE",
-      "lat": 25.0907,
-      "lng": 55.1277,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2026-12-31-17",
-      "artist": "FISHER",
-      "date": "2026-12-31",
-      "display_date": "Dec 31, 2026",
-      "city": "San Diego, CA",
-      "country": "United States",
-      "venue": "Petco Park",
-      "event_name": "Proper NYE 26/27",
-      "lat": 32.7072,
-      "lng": -117.1569,
-      "crossover": "Proper NYE"
-    },
-    {
-      "id": "fra-2026-12-31-13",
-      "artist": "Franky Rizardo",
-      "date": "2026-12-31",
-      "display_date": "Dec 31, 2026",
-      "city": "Punta del Este",
-      "country": "Uruguay",
-      "venue": "Punta del Este Venue",
-      "event_name": "Réveillon Punta del Este",
-      "lat": -34.8631,
-      "lng": -54.8286,
-      "crossover": ""
-    },
-    {
-      "id": "mon-2026-12-31-4",
-      "artist": "Monolink",
-      "date": "2026-12-31",
-      "display_date": "Dec 31, 2026",
-      "city": "Pernambuco",
-      "country": "Brazil",
-      "venue": "Réveillon Carneiros",
-      "event_name": "Réveillon Carneiros 2026/2027",
-      "lat": -8.4116,
-      "lng": -37.592,
-      "crossover": ""
-    },
-    {
-      "id": "paw-2026-12-31-23",
-      "artist": "PAWSA",
-      "date": "2026-12-31",
-      "display_date": "Dec 31, 2026",
-      "city": "Dubai",
-      "country": "United Arab Emirates",
-      "venue": "Playa Pacha | FIVE LUXE JBR",
-      "event_name": "NYE at FIVE LUXE JBR",
-      "lat": 25.0907,
-      "lng": 55.1277,
-      "crossover": ""
-    },
-    {
-      "id": "who-2026-12-31-9",
-      "artist": "WhoMadeWho",
-      "date": "2026-12-31",
-      "display_date": "Dec 31, 2026",
-      "city": "Carneiros",
-      "country": "Brazil",
-      "venue": "Reveillon Carneiros",
-      "event_name": "Reveillon Carneiros 2026/2027",
-      "lat": -9.4664,
-      "lng": -37.3669,
-      "crossover": ""
-    },
-    {
-      "id": "eld-2027-01-01-27",
-      "artist": "Elderbrook",
-      "date": "2027-01-01",
-      "display_date": "Jan 1, 2027",
-      "city": "Sydney, NSW",
-      "country": "Australia",
-      "venue": "The Domain",
-      "event_name": "Field Day 2027",
-      "lat": -33.868,
-      "lng": 151.2153,
-      "crossover": "Field Day"
-    },
-    {
-      "id": "fis-2027-01-01-18",
+      "id": "fis-2027-01-01-1",
       "artist": "FISHER",
       "date": "2027-01-01",
       "display_date": "Jan 1, 2027",
       "city": "Seattle, WA",
       "country": "United States",
       "venue": "WAMU Theater",
-      "event_name": "FISHER New Year's Day Show",
+      "event_name": "New Years Day with Fisher",
       "lat": 47.5932,
       "lng": -122.3329,
       "crossover": ""
     },
     {
-      "id": "mon-2027-01-02-5",
-      "artist": "Monolink",
-      "date": "2027-01-02",
-      "display_date": "Jan 2, 2027",
-      "city": "Florianópolis, SC",
-      "country": "Brazil",
-      "venue": "P12 Beach Club",
-      "event_name": "Monolink Live at P12 Jurerê",
-      "lat": -27.5973,
-      "lng": -48.5496,
-      "crossover": ""
-    },
-    {
-      "id": "fra-2027-01-03-14",
-      "artist": "Franky Rizardo",
+      "id": "rüf-2027-01-03-0",
+      "artist": "RÜFÜS DU SOL",
       "date": "2027-01-03",
       "display_date": "Jan 3, 2027",
-      "city": "Buenos Aires",
-      "country": "Argentina",
-      "venue": "Mute Club de Mar",
-      "event_name": "Franky Rizardo ft MUTE",
-      "lat": -34.6096,
-      "lng": -58.3888,
+      "city": "San Francisco, CA",
+      "country": "United States",
+      "venue": "Pier 80 Warehouse",
+      "event_name": "RÜFÜS DU SOL [DJ SET]",
+      "lat": 37.7879,
+      "lng": -122.4075,
       "crossover": ""
     },
     {
-      "id": "who-2027-01-04-10",
-      "artist": "WhoMadeWho",
-      "date": "2027-01-04",
-      "display_date": "Jan 4, 2027",
-      "city": "Punta del Este",
-      "country": "Uruguay",
-      "venue": "Cipriani",
-      "event_name": "WhoMadeWho Live in Punta del Este",
-      "lat": -34.8631,
-      "lng": -54.8286,
-      "crossover": ""
-    },
-    {
-      "id": "bed-2027-01-08-8",
-      "artist": "Bedouin",
-      "date": "2027-01-08",
-      "display_date": "Jan 8, 2027",
-      "city": "La Boquilla, Cartagena",
-      "country": "Colombia",
-      "venue": "Blas El Teso",
-      "event_name": "Buena Vida Beach Festival 2027",
-      "lat": 10.476,
-      "lng": -75.4947,
-      "crossover": ""
-    },
-    {
-      "id": "who-2027-01-08-11",
-      "artist": "WhoMadeWho",
-      "date": "2027-01-08",
-      "display_date": "Jan 8, 2027",
-      "city": "Tulum, QR",
-      "country": "Mexico",
-      "venue": "Zamna Tulum",
-      "event_name": "Adriatique presents X Tulum",
-      "lat": 20.1888,
-      "lng": -87.4623,
-      "crossover": "X Tulum"
-    },
-    {
-      "id": "paw-2027-01-23-24",
-      "artist": "PAWSA",
+      "id": "fis-2027-01-23-2",
+      "artist": "FISHER",
       "date": "2027-01-23",
       "display_date": "Jan 23, 2027",
-      "city": "Melbourne, VIC",
-      "country": "Australia",
-      "venue": "Sidney Myer Music Bowl",
-      "event_name": "Circoloco Melbourne",
-      "lat": -37.8233,
-      "lng": 144.9747,
-      "crossover": "Circoloco"
-    },
-    {
-      "id": "who-2027-02-19-12",
-      "artist": "WhoMadeWho",
-      "date": "2027-02-19",
-      "display_date": "Feb 19, 2027",
-      "city": "Mexico City",
-      "country": "Mexico",
-      "venue": "Autódromo Hermanos Rodríguez",
-      "event_name": "EDC Mexico 2027",
-      "lat": 19.4042,
-      "lng": -99.0907,
-      "crossover": "EDC Mexico"
-    },
-    {
-      "id": "ada-2027-04-09-21",
-      "artist": "Adam Ten",
-      "date": "2027-04-09",
-      "display_date": "Apr 9, 2027",
-      "city": "Indio, CA",
+      "city": "Las Vegas, NV",
       "country": "United States",
-      "venue": "Empire Polo Field",
-      "event_name": "Coachella Valley Music and Arts Festival 2027",
-      "lat": 33.676,
-      "lng": -116.2372,
-      "crossover": "Coachella"
-    },
-    {
-      "id": "fra-2027-04-09-15",
-      "artist": "Franky Rizardo",
-      "date": "2027-04-09",
-      "display_date": "Apr 9, 2027",
-      "city": "Indio, CA",
-      "country": "United States",
-      "venue": "Empire Polo Club",
-      "event_name": "Coachella Valley Music and Arts Festival 2027",
-      "lat": 33.676,
-      "lng": -116.2372,
-      "crossover": "Coachella"
+      "venue": "OMNIA Nightclub",
+      "event_name": "Fisher Las Vegas",
+      "lat": 36.1674,
+      "lng": -115.1484,
+      "crossover": ""
     }
   ]
 }
