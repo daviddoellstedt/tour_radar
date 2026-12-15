@@ -3,6 +3,10 @@ name: Update Tour Radar Schedule
 on:
   schedule:
     - cron: '0 0 1 * *' # Runs on the 1st of every month at 00:00 UTC
+  push:
+    paths:
+      - 'artists.yml'
+      - 'artists.yaml'
   workflow_dispatch:
 
 permissions:
