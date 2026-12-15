@@ -258,6 +258,50 @@
  .event-date { color: var(--muted); }
  .event-title { font-size: 13px; font-weight: 600; color: #f8fafc; }
  .event-loc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+ .event-actions {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ margin-top: 8px;
+ }
+ .cal-btn {
+ display: inline-flex;
+ align-items: center;
+ gap: 4px;
+ background: rgba(56, 189, 248, 0.12);
+ border: 1px solid rgba(56, 189, 248, 0.32);
+ color: #bae6fd;
+ font-size: 11px;
+ font-weight: 500;
+ padding: 4px 8px;
+ border-radius: 6px;
+ cursor: pointer;
+ text-decoration: none;
+ transition: all 0.15s ease;
+ }
+ .cal-btn:hover {
+ background: rgba(56, 189, 248, 0.25);
+ border-color: #38bdf8;
+ color: #fff;
+ }
+ .cal-btn.secondary {
+ background: rgba(255, 255, 255, 0.05);
+ border-color: var(--border);
+ color: var(--muted);
+ }
+ .cal-btn.secondary:hover {
+ background: rgba(255, 255, 255, 0.12);
+ border-color: rgba(148, 163, 184, 0.45);
+ color: #fff;
+ }
+ .popup-actions {
+ display: flex;
+ align-items: center;
+ gap: 6px;
+ margin-top: 8px;
+ padding-top: 8px;
+ border-top: 1px solid rgba(148, 163, 184, 0.18);
+ }
  .leaflet-popup-content-wrapper, .leaflet-popup-tip {
  background: #0f172a;
  color: #f1f5f9;
@@ -389,6 +433,146 @@
 
  syncMinZoom();
  window.addEventListener("resize", syncMinZoom);
+
+
+ const MONTHS_MAP = {
+ jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
+ jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
+ };
+
+ function pad2(n) {
+ return String(n).padStart(2, "0");
+ }
+
+ function addDaysISO(isoDate, days) {
+ const [y, m, d] = isoDate.split("-").map(Number);
+ const dt = new Date(Date.UTC(y, m - 1, d + days));
+ return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
+ }
+
+ function getCalendarDateRange(ev) {
+ const startStr = ev.date;
+ let endStr = startStr;
+
+ if (ev.end_date && /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date) && ev.end_date >= startStr) {
+ endStr = ev.end_date;
+ } else if (ev.display_date) {
+ const [yStr, mStr, dStr] = startStr.split("-");
+ const year = Number(yStr);
+ const startMonth = Number(mStr);
+ const startDay = Number(dStr);
+ const disp = ev.display_date.trim();
+
+ // Cross-month range e.g. "Apr 30 – May 2, 2027"
+ const crossMatch = disp.match(/^([A-Za-z]{3})\s+(\d{1,2})\s*[–-]\s*([A-Za-z]{3})\s+(\d{1,2})/);
+ // Same-month range e.g. "Jan 8–10, 2027" or "Apr 9–11 & 16–18, 2027"
+ const sameMatch = disp.match(/^([A-Za-z]{3})\s+(\d{1,2})\s*[–-]\s*(\d{1,2})/);
+
+ if (crossMatch) {
+ const m1 = MONTHS_MAP[crossMatch[1].toLowerCase()];
+ const d1 = Number(crossMatch[2]);
+ const m2 = MONTHS_MAP[crossMatch[3].toLowerCase()];
+ const d2 = Number(crossMatch[4]);
+ if (m1 === startMonth && d1 === startDay && m2) {
+ endStr = `${year}-${pad2(m2)}-${pad2(d2)}`;
+ }
+ } else if (sameMatch) {
+ const m1 = MONTHS_MAP[sameMatch[1].toLowerCase()];
+ const d1 = Number(sameMatch[2]);
+ const d2 = Number(sameMatch[3]);
+ if (m1 === startMonth && d1 === startDay && d2 >= d1) {
+ endStr = `${year}-${pad2(m1)}-${pad2(d2)}`;
+ }
+ }
+ }
+
+ const exclusiveEndStr = addDaysISO(endStr, 1);
+ return {
+ startCompact: startStr.replace(/-/g, ""),
+ endCompact: exclusiveEndStr.replace(/-/g, "")
+ };
+ }
+
+ function escapeICS(str) {
+ return String(str || "")
+ .replace(/\\/g, "\\\\")
+ .replace(/;/g, "\\;")
+ .replace(/,/g, "\\,")
+ .replace(/\r?\n/g, "\\n");
+ }
+
+ function buildGoogleCalendarUrl(ev) {
+ const { startCompact, endCompact } = getCalendarDateRange(ev);
+ const title = `${ev.artist} — ${ev.event_name}`;
+ const location = `${ev.venue}, ${ev.city}, ${ev.country}`;
+ const descLines = [
+ `Artist: ${ev.artist}`,
+ `Event: ${ev.event_name}`,
+ `Dates: ${ev.display_date}`,
+ `Venue: ${ev.venue} (${ev.city}, ${ev.country})`,
+ ev.crossover ? `Festival Crossover: ${ev.crossover}` : "",
+ "Tracked via Global Tour Radar 2027: https://daviddoellstedt.github.io/tour_radar/"
+ ].filter(Boolean);
+
+ const params = new URLSearchParams({
+ action: "TEMPLATE",
+ text: title,
+ dates: `${startCompact}/${endCompact}`,
+ location,
+ details: descLines.join("\n")
+ });
+ return `https://calendar.google.com/calendar/render?${params.toString()}`;
+ }
+
+ function downloadEventICS(ev) {
+ const { startCompact, endCompact } = getCalendarDateRange(ev);
+ const title = `${ev.artist} — ${ev.event_name}`;
+ const location = `${ev.venue}, ${ev.city}, ${ev.country}`;
+ const descLines = [
+ `Artist: ${ev.artist}`,
+ `Event: ${ev.event_name}`,
+ `Dates: ${ev.display_date}`,
+ `Venue: ${ev.venue} (${ev.city}, ${ev.country})`,
+ ev.crossover ? `Festival Crossover: ${ev.crossover}` : "",
+ "Tracked via Global Tour Radar 2027: https://daviddoellstedt.github.io/tour_radar/"
+ ].filter(Boolean);
+
+ const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+ const uid = `${ev.id || (ev.artist + "-" + ev.date).replace(/\s+/g, "-")}@tour-radar-2027`;
+
+ const icsLines = [
+ "BEGIN:VCALENDAR",
+ "VERSION:2.0",
+ "PRODID:-//Global Tour Radar 2027//EN",
+ "CALSCALE:GREGORIAN",
+ "METHOD:PUBLISH",
+ "BEGIN:VEVENT",
+ `UID:${escapeICS(uid)}`,
+ `DTSTAMP:${stamp}`,
+ `DTSTART;VALUE=DATE:${startCompact}`,
+ `DTEND;VALUE=DATE:${endCompact}`,
+ `SUMMARY:${escapeICS(title)}`,
+ `LOCATION:${escapeICS(location)}`,
+ `DESCRIPTION:${escapeICS(descLines.join("\n"))}`,
+ (typeof ev.lat === "number" && typeof ev.lng === "number") ? `GEO:${ev.lat};${ev.lng}` : "",
+ "END:VEVENT",
+ "END:VCALENDAR"
+ ].filter(Boolean);
+
+ const blob = new Blob([icsLines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+ const url = URL.createObjectURL(blob);
+ const a = document.createElement("a");
+ const safeSlug = `${ev.artist}-${ev.city}-${ev.date}`
+ .toLowerCase()
+ .replace(/[^a-z0-9]+/g, "-")
+ .replace(/^-|-$/g, "");
+ a.href = url;
+ a.download = `${safeSlug}.ics`;
+ document.body.appendChild(a);
+ a.click();
+ document.body.removeChild(a);
+ setTimeout(() => URL.revokeObjectURL(url), 1000);
+ }
 
  const markerLayer = L.layerGroup().addTo(map);
  const routeLayer = L.layerGroup().addTo(map);
@@ -600,13 +784,20 @@
  });
 
  const marker = L.marker([ev.plotLat, ev.plotLng], { icon }).addTo(markerLayer);
- marker.bindPopup(`
+ const popupEl = document.createElement("div");
+ popupEl.innerHTML = `
  <div style="color:${color};font-weight:700;font-size:13px;">${ev.artist}</div>
  <div style="font-weight:600;margin:2px 0;">${ev.event_name}</div>
  <div>${ev.display_date}</div>
  <div style="color:#94a3b8;">${ev.venue} • ${ev.city}, ${ev.country}</div>
  ${ev.crossover ? `<div style="margin-top:4px;color:#38bdf8;font-size:11px;">★ ${ev.crossover}</div>` : ""}
- `);
+ <div class="popup-actions">
+ <a class="cal-btn" href="${buildGoogleCalendarUrl(ev)}" target="_blank" rel="noopener noreferrer">+ Google Calendar ↗</a>
+ <button type="button" class="cal-btn secondary" data-action="ics" title="Download .ics file for Apple Calendar or Outlook">.ics</button>
+ </div>
+ `;
+ popupEl.querySelector('[data-action="ics"]').onclick = () => downloadEventICS(ev);
+ marker.bindPopup(popupEl);
  markerIndex.set(ev.id, marker);
  latLngs.push([ev.plotLat, ev.plotLng]);
  });
@@ -654,7 +845,21 @@
  </div>
  <div class="event-title">${ev.event_name}</div>
  <div class="event-loc">${ev.venue} — ${ev.city}, ${ev.country}</div>
+ <div class="event-actions">
+ <a class="cal-btn" href="${buildGoogleCalendarUrl(ev)}" target="_blank" rel="noopener noreferrer">+ Google Calendar ↗</a>
+ <button type="button" class="cal-btn secondary" data-action="ics" title="Download .ics file for Apple Calendar or Outlook">.ics</button>
+ </div>
  `;
+ const icsBtn = card.querySelector('[data-action="ics"]');
+ icsBtn.onclick = e => {
+ e.stopPropagation();
+ downloadEventICS(ev);
+ const prev = icsBtn.textContent;
+ icsBtn.textContent = "✓";
+ setTimeout(() => { icsBtn.textContent = prev; }, 1500);
+ };
+ const gcalLink = card.querySelector('a.cal-btn');
+ gcalLink.onclick = e => e.stopPropagation();
  card.onclick = () => {
  const m = markerIndex.get(ev.id);
  if (m) {
