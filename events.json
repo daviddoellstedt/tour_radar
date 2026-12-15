@@ -1,65 +1,71 @@
 {
-  "last_updated": "2026-12-15T01:00:26.408803+00:00",
+  "last_checked": "2026-12-15T20:11:35Z",
+  "last_updated": "2026-12-15T20:11:35Z",
   "artists": {
     "RÜFÜS DU SOL": {
       "color": "#38BDF8",
       "status": "active",
-      "note": "RÜFÜS DU SOL is actively touring with upcoming select electronic concert dates."
+      "note": "RÜFÜS DU SOL has select DJ sets and tour dates scheduled for 2027."
     },
     "Adriatique": {
       "color": "#A855F7",
       "status": "active",
-      "note": "Adriatique is actively touring across international clubs and festival stages."
+      "note": "Adriatique is actively touring with international club shows and festival appearances throughout 2027."
     },
     "Monolink": {
       "color": "#F59E0B",
       "status": "active",
-      "note": "Monolink is currently active with festival and live tour bookings."
+      "note": "Monolink is performing at various international festivals and tour dates in 2027."
     },
     "Bedouin": {
       "color": "#EC4899",
       "status": "active",
-      "note": "Bedouin is actively performing at global electronic events and festival showcases."
+      "note": "Bedouin is actively performing at global electronic events and festival showcases in 2027."
     },
     "WhoMadeWho": {
       "color": "#10B981",
       "status": "active",
-      "note": "WhoMadeWho is maintaining an active touring schedule internationally."
+      "note": "WhoMadeWho is maintaining an active touring schedule with live performances in 2027."
     },
     "ODESZA": {
       "color": "#6366F1",
       "status": "tba",
-      "note": "ODESZA currently has no officially announced tour dates scheduled for the upcoming period."
+      "note": "ODESZA currently has no officially announced tour dates for 2027."
     },
     "Franky Rizardo": {
       "color": "#F97316",
       "status": "active",
-      "note": "Franky Rizardo is actively touring major house music events and festivals."
+      "note": "Franky Rizardo is actively touring major house music events and festivals in 2027."
     },
     "FISHER": {
       "color": "#EF4444",
       "status": "active",
-      "note": "FISHER is actively touring with prominent club and festival dates worldwide."
+      "note": "FISHER is actively touring with prominent club and festival dates worldwide in 2027."
     },
     "Fred again..": {
       "color": "#14B8A6",
       "status": "tba",
-      "note": "Fred again.. has no upcoming tour dates officially listed at this time."
+      "note": "Fred again.. has no upcoming tour dates officially listed for 2027 at this time."
     },
     "Adam Ten": {
       "color": "#8B5CF6",
       "status": "active",
-      "note": "Adam Ten is actively performing across international club dates and upcoming major festivals."
+      "note": "Adam Ten is actively performing across international club dates and major festivals in 2027."
     },
     "PAWSA": {
       "color": "#FACC15",
       "status": "active",
-      "note": "PAWSA is actively touring globally with upcoming headline and festival appearances."
+      "note": "PAWSA is actively touring globally with headline and festival appearances in 2027."
     },
     "Elderbrook": {
       "color": "#FB7185",
       "status": "active",
-      "note": "Elderbrook is actively touring behind upcoming album releases with extensive live dates."
+      "note": "Elderbrook is actively touring with extensive live dates scheduled throughout 2027."
+    },
+    "Bob Moses": {
+      "color": "#A3E635",
+      "status": "tba",
+      "note": "Monitoring for 2027 tour announcements"
     }
   },
   "events": [
@@ -236,7 +242,8 @@
       "id": "fra-2027-03-17-10",
       "artist": "Franky Rizardo",
       "date": "2027-03-17",
-      "display_date": "Mar 17, 2027",
+      "end_date": "2027-03-21",
+      "display_date": "Mar 17–21, 2027",
       "city": "St. Martin",
       "country": "France",
       "venue": "SXM Festival",
@@ -301,7 +308,8 @@
       "id": "fra-2027-04-09-11",
       "artist": "Franky Rizardo",
       "date": "2027-04-09",
-      "display_date": "Apr 9, 2027",
+      "end_date": "2027-04-11",
+      "display_date": "Apr 9–11, 2027",
       "city": "Indio, CA",
       "country": "United States",
       "venue": "Empire Polo Club",
@@ -314,7 +322,8 @@
       "id": "paw-2027-04-09-20",
       "artist": "PAWSA",
       "date": "2027-04-09",
-      "display_date": "Apr 9, 2027",
+      "end_date": "2027-04-11",
+      "display_date": "Apr 9–11, 2027",
       "city": "Indio, CA",
       "country": "United States",
       "venue": "Empire Polo Club",
@@ -340,7 +349,8 @@
       "id": "fra-2027-04-16-12",
       "artist": "Franky Rizardo",
       "date": "2027-04-16",
-      "display_date": "Apr 16, 2027",
+      "end_date": "2027-04-18",
+      "display_date": "Apr 16–18, 2027",
       "city": "Indio, CA",
       "country": "United States",
       "venue": "Empire Polo Club",
@@ -353,7 +363,8 @@
       "id": "paw-2027-04-16-21",
       "artist": "PAWSA",
       "date": "2027-04-16",
-      "display_date": "Apr 16, 2027",
+      "end_date": "2027-04-18",
+      "display_date": "Apr 16–18, 2027",
       "city": "Indio, CA",
       "country": "United States",
       "venue": "Empire Polo Club",
@@ -401,5 +412,6 @@
       "lng": -0.2154,
       "crossover": ""
     }
-  ]
+  ],
+  "past_events": []
 }
