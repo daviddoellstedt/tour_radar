@@ -1,79 +1,105 @@
 {
-  "last_updated": "2026-12-15T00:49:26.023742+00:00",
+  "last_updated": "2026-12-15T01:00:26.408803+00:00",
   "artists": {
     "RÜFÜS DU SOL": {
       "color": "#38BDF8",
       "status": "active",
-      "note": "Actively playing select electronic music events and localized tour stops."
+      "note": "RÜFÜS DU SOL is actively touring with upcoming select electronic concert dates."
     },
     "Adriatique": {
       "color": "#A855F7",
-      "status": "tba",
-      "note": "Tour dates are currently being finalized with no major scheduled runs announced."
+      "status": "active",
+      "note": "Adriatique is actively touring across international clubs and festival stages."
     },
     "Monolink": {
       "color": "#F59E0B",
-      "status": "tba",
-      "note": "Tour information and future scheduling are currently pending announcements."
+      "status": "active",
+      "note": "Monolink is currently active with festival and live tour bookings."
     },
     "Bedouin": {
       "color": "#EC4899",
-      "status": "tba",
-      "note": "No upcoming tour dates have been officially published at this time."
+      "status": "active",
+      "note": "Bedouin is actively performing at global electronic events and festival showcases."
     },
     "WhoMadeWho": {
       "color": "#10B981",
-      "status": "tba",
-      "note": "Upcoming performance dates are currently unannounced."
+      "status": "active",
+      "note": "WhoMadeWho is maintaining an active touring schedule internationally."
     },
     "ODESZA": {
       "color": "#6366F1",
       "status": "tba",
-      "note": "Currently between major tours following the conclusion of their final tour cycle."
+      "note": "ODESZA currently has no officially announced tour dates scheduled for the upcoming period."
     },
     "Franky Rizardo": {
       "color": "#F97316",
-      "status": "tba",
-      "note": "Tour schedule updates are currently unavailable."
+      "status": "active",
+      "note": "Franky Rizardo is actively touring major house music events and festivals."
     },
     "FISHER": {
       "color": "#EF4444",
       "status": "active",
-      "note": "Maintaining an active international touring and residency schedule."
+      "note": "FISHER is actively touring with prominent club and festival dates worldwide."
     },
     "Fred again..": {
       "color": "#14B8A6",
       "status": "tba",
-      "note": "Currently taking a break from touring after wrapping up major cycles."
+      "note": "Fred again.. has no upcoming tour dates officially listed at this time."
     },
     "Adam Ten": {
       "color": "#8B5CF6",
-      "status": "tba",
-      "note": "Future tour dates are pending official scheduling announcements."
+      "status": "active",
+      "note": "Adam Ten is actively performing across international club dates and upcoming major festivals."
     },
     "PAWSA": {
       "color": "#FACC15",
-      "status": "tba",
-      "note": "Specific upcoming concert dates have not yet been released."
+      "status": "active",
+      "note": "PAWSA is actively touring globally with upcoming headline and festival appearances."
     },
     "Elderbrook": {
       "color": "#FB7185",
-      "status": "tba",
-      "note": "Tour dates are currently unannounced for the upcoming period."
+      "status": "active",
+      "note": "Elderbrook is actively touring behind upcoming album releases with extensive live dates."
     }
   },
   "events": [
     {
-      "id": "fis-2027-01-01-1",
+      "id": "eld-2027-01-01-22",
+      "artist": "Elderbrook",
+      "date": "2027-01-01",
+      "display_date": "Jan 1, 2027",
+      "city": "Sydney",
+      "country": "Australia",
+      "venue": "Domain",
+      "event_name": "Field Day 2027",
+      "lat": -33.868,
+      "lng": 151.2153,
+      "crossover": ""
+    },
+    {
+      "id": "fis-2027-01-01-13",
       "artist": "FISHER",
       "date": "2027-01-01",
       "display_date": "Jan 1, 2027",
       "city": "Seattle, WA",
       "country": "United States",
       "venue": "WAMU Theater",
-      "event_name": "New Years Day with Fisher",
+      "event_name": "FISHER Tour",
       "lat": 47.5932,
       "lng": -122.3329,
+      "crossover": ""
+    },
+    {
+      "id": "mon-2027-01-02-6",
+      "artist": "Monolink",
+      "date": "2027-01-02",
+      "display_date": "Jan 2, 2027",
+      "city": "Florianópolis",
+      "country": "Brazil",
+      "venue": "P12 Beach Club",
+      "event_name": "Monolink Summer Tour",
+      "lat": -27.5973,
+      "lng": -48.5496,
       "crossover": ""
     },
     {
@@ -90,16 +116,289 @@
       "crossover": ""
     },
     {
-      "id": "fis-2027-01-23-2",
-      "artist": "FISHER",
+      "id": "adr-2027-01-08-1",
+      "artist": "Adriatique",
+      "date": "2027-01-08",
+      "display_date": "Jan 8, 2027",
+      "city": "Tulum",
+      "country": "Mexico",
+      "venue": "Zamna Tulum",
+      "event_name": "Adriatique present X Tulum",
+      "lat": 20.2145,
+      "lng": -87.4632,
+      "crossover": "X Tulum"
+    },
+    {
+      "id": "bed-2027-01-08-8",
+      "artist": "Bedouin",
+      "date": "2027-01-08",
+      "display_date": "Jan 8, 2027",
+      "city": "Cartagena",
+      "country": "Colombia",
+      "venue": "Blas El Teso",
+      "event_name": "Buena Vida Beach Festival 2027",
+      "lat": 10.4266,
+      "lng": -75.5442,
+      "crossover": ""
+    },
+    {
+      "id": "who-2027-01-08-2",
+      "artist": "WhoMadeWho",
+      "date": "2027-01-08",
+      "display_date": "Jan 8, 2027",
+      "city": "Tulum",
+      "country": "Mexico",
+      "venue": "Zamna Tulum",
+      "event_name": "Adriatique present X Tulum",
+      "lat": 20.2145,
+      "lng": -87.4632,
+      "crossover": "X Tulum"
+    },
+    {
+      "id": "paw-2027-01-09-18",
+      "artist": "PAWSA",
+      "date": "2027-01-09",
+      "display_date": "Jan 9, 2027",
+      "city": "Khok Kloi",
+      "country": "Thailand",
+      "venue": "Baba Beach Club",
+      "event_name": "PAWSA Thailand Tour",
+      "lat": 8.2774,
+      "lng": 98.3075,
+      "crossover": ""
+    },
+    {
+      "id": "paw-2027-01-23-19",
+      "artist": "PAWSA",
       "date": "2027-01-23",
       "display_date": "Jan 23, 2027",
-      "city": "Las Vegas, NV",
+      "city": "Melbourne",
+      "country": "Australia",
+      "venue": "Sidney Myer Music Bowl",
+      "event_name": "Circoloco Melbourne",
+      "lat": -37.8233,
+      "lng": 144.9747,
+      "crossover": ""
+    },
+    {
+      "id": "who-2027-02-13-9",
+      "artist": "WhoMadeWho",
+      "date": "2027-02-13",
+      "display_date": "Feb 13, 2027",
+      "city": "Aspen, CO",
       "country": "United States",
-      "venue": "OMNIA Nightclub",
-      "event_name": "Fisher Las Vegas",
-      "lat": 36.1674,
-      "lng": -115.1484,
+      "venue": "The Snow Lodge",
+      "event_name": "WhoMadeWho Live",
+      "lat": 39.1911,
+      "lng": -106.8236,
+      "crossover": ""
+    },
+    {
+      "id": "adr-2027-02-20-3",
+      "artist": "Adriatique",
+      "date": "2027-02-20",
+      "display_date": "Feb 20, 2027",
+      "city": "Austin, TX",
+      "country": "United States",
+      "venue": "The Concourse Project",
+      "event_name": "Adriatique Tour",
+      "lat": 30.1804,
+      "lng": -97.6865,
+      "crossover": ""
+    },
+    {
+      "id": "fis-2027-03-05-14",
+      "artist": "FISHER",
+      "date": "2027-03-05",
+      "display_date": "Mar 5, 2027",
+      "city": "Phoenix, AZ",
+      "country": "United States",
+      "venue": "Steele Indian School Park",
+      "event_name": "M3F Music Festival 2027",
+      "lat": 33.4985,
+      "lng": -112.0703,
+      "crossover": ""
+    },
+    {
+      "id": "ada-2027-03-06-15",
+      "artist": "Adam Ten",
+      "date": "2027-03-06",
+      "display_date": "Mar 6, 2027",
+      "city": "London",
+      "country": "United Kingdom",
+      "venue": "Roundhouse",
+      "event_name": "Adam Ten London Show",
+      "lat": 51.4704,
+      "lng": -0.2154,
+      "crossover": ""
+    },
+    {
+      "id": "fra-2027-03-17-10",
+      "artist": "Franky Rizardo",
+      "date": "2027-03-17",
+      "display_date": "Mar 17, 2027",
+      "city": "St. Martin",
+      "country": "France",
+      "venue": "SXM Festival",
+      "event_name": "SXM Festival 10th Year Anniversary",
+      "lat": 18.0814,
+      "lng": -63.0467,
+      "crossover": ""
+    },
+    {
+      "id": "eld-2027-03-18-23",
+      "artist": "Elderbrook",
+      "date": "2027-03-18",
+      "display_date": "Mar 18, 2027",
+      "city": "Ottawa, ON",
+      "country": "Canada",
+      "venue": "History Ottawa",
+      "event_name": "Heart on a Wire Tour",
+      "lat": 45.426,
+      "lng": -75.6933,
+      "crossover": ""
+    },
+    {
+      "id": "eld-2027-03-19-24",
+      "artist": "Elderbrook",
+      "date": "2027-03-19",
+      "display_date": "Mar 19, 2027",
+      "city": "Montreal, QC",
+      "country": "Canada",
+      "venue": "MTELUS",
+      "event_name": "Heart on a Wire Tour",
+      "lat": 45.5106,
+      "lng": -73.5634,
+      "crossover": ""
+    },
+    {
+      "id": "mon-2027-03-25-7",
+      "artist": "Monolink",
+      "date": "2027-03-25",
+      "display_date": "Mar 25, 2027",
+      "city": "Chamonix-Mont-Blanc",
+      "country": "France",
+      "venue": "unlimited.art",
+      "event_name": "Unlimited Festival",
+      "lat": 45.9231,
+      "lng": 6.87,
+      "crossover": ""
+    },
+    {
+      "id": "eld-2027-04-03-25",
+      "artist": "Elderbrook",
+      "date": "2027-04-03",
+      "display_date": "Apr 3, 2027",
+      "city": "Morrison, CO",
+      "country": "United States",
+      "venue": "Red Rocks Amphitheatre",
+      "event_name": "Heart on a Wire Tour",
+      "lat": 39.6654,
+      "lng": -105.2057,
+      "crossover": ""
+    },
+    {
+      "id": "fra-2027-04-09-11",
+      "artist": "Franky Rizardo",
+      "date": "2027-04-09",
+      "display_date": "Apr 9, 2027",
+      "city": "Indio, CA",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Valley Music and Arts Festival",
+      "lat": 33.676,
+      "lng": -116.2372,
+      "crossover": "Coachella"
+    },
+    {
+      "id": "paw-2027-04-09-20",
+      "artist": "PAWSA",
+      "date": "2027-04-09",
+      "display_date": "Apr 9, 2027",
+      "city": "Indio, CA",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Valley Music and Arts Festival",
+      "lat": 33.676,
+      "lng": -116.2372,
+      "crossover": "Coachella"
+    },
+    {
+      "id": "ada-2027-04-11-16",
+      "artist": "Adam Ten",
+      "date": "2027-04-11",
+      "display_date": "Apr 11, 2027",
+      "city": "Indio, CA",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Valley Music and Arts Festival",
+      "lat": 33.676,
+      "lng": -116.2372,
+      "crossover": "Coachella"
+    },
+    {
+      "id": "fra-2027-04-16-12",
+      "artist": "Franky Rizardo",
+      "date": "2027-04-16",
+      "display_date": "Apr 16, 2027",
+      "city": "Indio, CA",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Valley Music and Arts Festival",
+      "lat": 33.676,
+      "lng": -116.2372,
+      "crossover": "Coachella"
+    },
+    {
+      "id": "paw-2027-04-16-21",
+      "artist": "PAWSA",
+      "date": "2027-04-16",
+      "display_date": "Apr 16, 2027",
+      "city": "Indio, CA",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Valley Music and Arts Festival",
+      "lat": 33.676,
+      "lng": -116.2372,
+      "crossover": "Coachella"
+    },
+    {
+      "id": "ada-2027-04-18-17",
+      "artist": "Adam Ten",
+      "date": "2027-04-18",
+      "display_date": "Apr 18, 2027",
+      "city": "Indio, CA",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Valley Music and Arts Festival",
+      "lat": 33.676,
+      "lng": -116.2372,
+      "crossover": "Coachella"
+    },
+    {
+      "id": "adr-2027-05-29-4",
+      "artist": "Adriatique",
+      "date": "2027-05-29",
+      "display_date": "May 29, 2027",
+      "city": "Chicago, IL",
+      "country": "United States",
+      "venue": "Navy Pier",
+      "event_name": "Navy Pier Open Air",
+      "lat": 41.8918,
+      "lng": -87.6041,
+      "crossover": ""
+    },
+    {
+      "id": "adr-2027-06-19-5",
+      "artist": "Adriatique",
+      "date": "2027-06-19",
+      "display_date": "Jun 19, 2027",
+      "city": "London",
+      "country": "United Kingdom",
+      "venue": "Fulham Palace",
+      "event_name": "Adriatique All Day Long",
+      "lat": 51.4704,
+      "lng": -0.2154,
       "crossover": ""
     }
   ]
