@@ -1,4 +1,4 @@
-# Global Tour Radar 2026–2027
+# Global Tour Radar 2027
 
 An interactive, self-updating world map and tour schedule tracker for following live electronic and festival tour dates across the globe.
 
