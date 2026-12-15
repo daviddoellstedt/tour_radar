@@ -1,25 +1,27 @@
 # Global Tour Radar 2027
 
-An interactive, self-updating world map and tour schedule tracker for following live electronic and festival tour dates across the globe.
+Interactive dark-mode world map and schedule tracker monitoring 2027 tour dates, club residencies, and festival appearances across tracked electronic and live artists.
 
-## Overview
+**Live Site:** https://daviddoellstedt.github.io/tour_radar/
 
-Global Tour Radar visualizes upcoming tour stops, residencies, and festival appearances on a dark-mode interactive map paired with a searchable, filterable event feed. Rather than manually checking individual artist websites and ticketing platforms, the dashboard consolidates scheduled shows into a single view and keeps itself up to date automatically.
+## Features
 
-## Key Features
-
-* **Interactive Global Map:** Plots every scheduled show with color-coded artist pins, spiderfied markers for overlapping venues, and dotted tour-route lines when filtering by a single artist.
-* **Smart Filtering & Search:** Filter events by artist, date window, or multi-artist festival crossovers, or search instantly by city, venue, or event name.
-* **Automated Schedule Updates:** Uses a scheduled GitHub Actions workflow and AI-powered web search to check for newly announced tour dates, geocode new venues, and refresh the live site automatically.
-* **Zero-Backend Hosting:** Runs completely as a static site powered by GitHub Pages and a structured `events.json` data feed.
+- **Interactive Global Map:** Dark-gray Esri basemap (with automatic OpenStreetMap fallback), custom color-coded artist pins, coordinate spiderfying for shared venues, and chronological tour route polylines when filtering by a single artist.
+- **Multi-Dimensional Filtering:** Filter by artist, timeframe (`All Dates`, `Next 30 Days`, `Jan–Mar 2027`, `Apr–Jun 2027`, `Jul+ 2027`), festival crossovers (e.g., Coachella, Zamna Tulum, EDC Mexico, Palm Tree WPB), or free-text search across city, venue, and event name.
+- **Automated Monthly & On-Push Updates:** A GitHub Actions workflow runs dedicated Google Search–grounded lookups per artist on the 1st of every month and whenever `artists.yml` is updated, geocoding new venues via OpenStreetMap Nominatim and archiving past dates into `events.json`.
 
 ## Repository Structure
 
-* `index.html` — The interactive frontend dashboard, map visualization, and filtering UI.
-* `events.json` — The structured dataset containing artist metadata, coordinates, and scheduled tour dates.
-* `update_tours.py` — Automated script that checks for new tour announcements, geocodes venues, and updates `events.json`.
-* `.github/workflows/update-tours.yml` — Scheduled automation workflow that runs the update script and commits changes to the repository.
+| File | Purpose |
+| :--- | :--- |
+| `index.html` | Single-file Leaflet frontend that loads `events.json` live (with an embedded fallback snapshot). |
+| `artists.yml` | Human-readable YAML list of tracked artists. |
+| `update_tours.py` | Per-artist Gemini + Google Search scraper, Nominatim geocoder, and past-show archiver. |
+| `events.json` | Live JSON data store read by `index.html` and updated automatically by GitHub Actions. |
+| `.github/workflows/update-tours.yml` | Scheduled (`1st of every month`) and `push`-triggered GitHub Actions workflow. |
 
-## Updating the Roster
+## Adding or Removing Artists
 
-To track a new artist or remove an existing one, update the artist list in `update_tours.py` (and optionally assign a custom pin color in `events.json`), then trigger the **Update Tour Radar Schedule** workflow in the **Actions** tab or wait for the next scheduled run.
+1. Open `artists.yml` in the repository root and add or remove an artist under `artists:`.
+2. Commit the change to `main`.
+3. GitHub Actions automatically triggers **Update Tour Radar Schedule**, searches for the updated artist list, writes the new schedule to `events.json`, and updates the live site at https://daviddoellstedt.github.io/tour_radar/.
