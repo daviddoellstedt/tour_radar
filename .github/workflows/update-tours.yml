@@ -2,8 +2,7 @@ name: Update Tour Radar Schedule
 
 on:
   schedule:
-    # Runs monthly on the 14th at 18:00 UTC
-    - cron: '0 18 14 * *'
+    - cron: '0 18 * * 1' # Runs every Monday at 10:00 AM PT (18:00 UTC)
   workflow_dispatch:
 
 permissions:
