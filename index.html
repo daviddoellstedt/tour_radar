@@ -1,1268 +1,824 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
- <meta charset="UTF-8" />
- <meta name="viewport" content="width=device-width, initial-scale=1.0" />
- <title>Global Tour Radar 2027</title>
- <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
- <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
- <style>
- :root {
- --bg: #080c14;
- --panel: rgba(13, 19, 32, 0.86);
- --panel-solid: #0d1320;
- --border: rgba(148, 163, 184, 0.16);
- --text: #f1f5f9;
- --muted: #94a3b8;
- --accent: #38bdf8;
- }
- * { box-sizing: border-box; margin: 0; padding: 0; }
- body {
- font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
- background: var(--bg);
- color: var(--text);
- height: 100vh;
- overflow: hidden;
- display: flex;
- flex-direction: column;
- }
- header {
- z-index: 1000;
- background: var(--panel);
- backdrop-filter: blur(14px);
- -webkit-backdrop-filter: blur(14px);
- border-bottom: 1px solid var(--border);
- padding: 10px 16px;
- display: flex;
- flex-wrap: wrap;
- align-items: center;
- justify-content: space-between;
- gap: 10px;
- }
- .brand {
- display: flex;
- align-items: center;
- gap: 10px;
- }
- .pulse-dot {
- width: 10px;
- height: 10px;
- border-radius: 50%;
- background: #38bdf8;
- box-shadow: 0 0 12px #38bdf8;
- animation: pulse 2s infinite;
- }
- @keyframes pulse {
- 0%, 100% { transform: scale(1); opacity: 1; }
- 50% { transform: scale(1.4); opacity: 0.6; }
- }
- h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
- .status-badge {
- font-size: 11px;
- color: var(--muted);
- background: rgba(255,255,255,0.05);
- border: 1px solid var(--border);
- padding: 3px 8px;
- border-radius: 999px;
- }
- .top-controls {
- display: flex;
- align-items: center;
- flex-wrap: wrap;
- gap: 8px;
- }
- .search-box {
- background: rgba(15, 23, 42, 0.9);
- border: 1px solid var(--border);
- color: var(--text);
- padding: 6px 12px;
- border-radius: 8px;
- font-size: 13px;
- width: 220px;
- outline: none;
- }
- .search-box:focus { border-color: var(--accent); }
- .crossover-bar {
- display: flex;
- align-items: center;
- gap: 6px;
- flex-wrap: wrap;
- }
- .crossover-label {
- font-size: 11px;
- text-transform: uppercase;
- letter-spacing: 0.6px;
- color: var(--muted);
- }
- .chip {
- background: rgba(56, 189, 248, 0.1);
- border: 1px solid rgba(56, 189, 248, 0.3);
- color: #bae6fd;
- font-size: 11px;
- padding: 4px 9px;
- border-radius: 999px;
- cursor: pointer;
- transition: all 0.15s ease;
- }
- .chip:hover, .chip.active {
- background: rgba(56, 189, 248, 0.28);
- border-color: #38bdf8;
- color: #fff;
- }
- .main-wrap {
- position: relative;
- flex: 1;
- display: flex;
- overflow: hidden;
- }
- #map {
- flex: 1;
- height: 100%;
- width: 100%;
- background: #080c14;
- }
- .sidebar {
- width: 380px;
- max-width: 92vw;
- background: var(--panel);
- backdrop-filter: blur(16px);
- -webkit-backdrop-filter: blur(16px);
- border-right: 1px solid var(--border);
- display: flex;
- flex-direction: column;
- z-index: 900;
- transition: transform 0.25s ease;
- }
- .sidebar-section {
- padding: 12px 14px;
- border-bottom: 1px solid var(--border);
- }
- .section-title {
- font-size: 11px;
- text-transform: uppercase;
- letter-spacing: 0.7px;
- color: var(--muted);
- margin-bottom: 8px;
- display: flex;
- justify-content: space-between;
- align-items: center;
- }
- .artist-grid {
- display: flex;
- flex-wrap: wrap;
- gap: 6px;
- max-height: none;
- overflow-y: auto;
- }
- .artist-pill {
- display: inline-flex;
- align-items: center;
- gap: 6px;
- background: rgba(255,255,255,0.04);
- border: 1px solid var(--border);
- color: var(--text);
- padding: 5px 9px;
- border-radius: 8px;
- font-size: 12px;
- cursor: pointer;
- transition: all 0.15s ease;
- }
- .artist-pill:hover { background: rgba(255,255,255,0.09); }
- .artist-pill.active {
- background: rgba(255,255,255,0.16);
- border-color: var(--pill-color, #38bdf8);
- color: #fff;
- box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
- }
- .clear-artists-btn {
- background: none;
- border: none;
- color: var(--accent);
- font-size: 11px;
- cursor: pointer;
- text-transform: none;
- letter-spacing: 0;
- padding: 0 4px;
- }
- .clear-artists-btn:hover { text-decoration: underline; }
- .dot {
- width: 8px;
- height: 8px;
- border-radius: 50%;
- flex-shrink: 0;
- }
- .count-tag {
- font-size: 10px;
- color: var(--muted);
- background: rgba(0,0,0,0.35);
- padding: 1px 5px;
- border-radius: 6px;
- }
- .time-pills {
- display: flex;
- gap: 6px;
- flex-wrap: wrap;
- }
- .time-pill {
- background: rgba(255,255,255,0.04);
- border: 1px solid var(--border);
- color: var(--muted);
- font-size: 11px;
- padding: 4px 8px;
- border-radius: 6px;
- cursor: pointer;
- }
- .time-pill.active {
- background: rgba(56, 189, 248, 0.2);
- border-color: #38bdf8;
- color: #fff;
- }
- .map-toggles {
- display: inline-flex;
- align-items: center;
- gap: 6px;
- }
- .dates-toggle {
- display: inline-flex;
- align-items: center;
- gap: 5px;
- background: rgba(255,255,255,0.04);
- border: 1px solid var(--border);
- color: var(--muted);
- font-size: 10px;
- font-weight: 600;
- text-transform: none;
- letter-spacing: 0.2px;
- padding: 2px 8px;
- border-radius: 999px;
- cursor: pointer;
- transition: all 0.15s ease;
- }
- .dates-toggle:hover:not(:disabled) {
- background: rgba(255,255,255,0.1);
- color: #fff;
- }
- .dates-toggle.active {
- background: rgba(56, 189, 248, 0.22);
- border-color: #38bdf8;
- color: #fff;
- box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
- }
- .dates-toggle:disabled {
- opacity: 0.4;
- cursor: not-allowed;
- }
- .map-date-pill {
- display: inline-block;
- background: rgba(8, 12, 20, 0.9);
- border: 1px solid var(--pill-border, rgba(56, 189, 248, 0.65));
- color: #f8fafc;
- font-size: 10px;
- font-weight: 600;
- line-height: 1.2;
- padding: 2px 5px;
- border-radius: 5px;
- white-space: nowrap;
- box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
- pointer-events: none;
- }
- .map-date-pill.past {
- border-color: rgba(100, 116, 139, 0.55);
- color: #94a3b8;
- opacity: 0.75;
- }
- .feed {
- flex: 1;
- overflow-y: auto;
- padding: 10px 14px;
- display: flex;
- flex-direction: column;
- gap: 8px;
- }
- .tba-card {
- background: rgba(99, 102, 241, 0.08);
- border: 1px dashed rgba(129, 140, 248, 0.35);
- border-radius: 10px;
- padding: 10px 12px;
- font-size: 12px;
- }
- .tba-card strong { color: #c7d2fe; }
- .tba-card p { color: var(--muted); margin-top: 3px; font-size: 11px; }
- .event-card {
- background: rgba(15, 23, 42, 0.75);
- border: 1px solid var(--border);
- border-left: 3px solid var(--card-color, #38bdf8);
- border-radius: 9px;
- padding: 10px 12px;
- cursor: pointer;
- transition: transform 0.12s ease, background 0.12s ease;
- }
- .event-card:hover {
- background: rgba(30, 41, 59, 0.9);
- transform: translateX(2px);
- }
- .event-card.past {
- opacity: 0.58;
- border-left-color: #64748b;
- background: rgba(15, 23, 42, 0.45);
- }
- .event-card.past:hover {
- opacity: 0.85;
- background: rgba(30, 41, 59, 0.72);
- }
- .past-badge {
- display: inline-block;
- font-size: 10px;
- text-transform: uppercase;
- letter-spacing: 0.5px;
- color: #94a3b8;
- background: rgba(148, 163, 184, 0.14);
- border: 1px solid rgba(148, 163, 184, 0.25);
- padding: 1px 5px;
- border-radius: 4px;
- margin-left: 6px;
- vertical-align: middle;
- }
- .feed-divider {
- display: flex;
- align-items: center;
- justify-content: space-between;
- font-size: 11px;
- text-transform: uppercase;
- letter-spacing: 0.6px;
- color: var(--muted);
- margin-top: 6px;
- padding: 6px 4px 2px;
- border-top: 1px solid var(--border);
- }
- .event-top {
- display: flex;
- justify-content: space-between;
- align-items: center;
- font-size: 11px;
- margin-bottom: 4px;
- }
- .event-artist { font-weight: 700; }
- .event-date { color: var(--muted); }
- .event-title { font-size: 13px; font-weight: 600; color: #f8fafc; }
- .event-loc { font-size: 12px; color: var(--muted); margin-top: 2px; }
- .event-actions {
- display: flex;
- align-items: center;
- gap: 6px;
- margin-top: 8px;
- }
- .cal-btn {
- display: inline-flex;
- align-items: center;
- gap: 4px;
- background: rgba(56, 189, 248, 0.12);
- border: 1px solid rgba(56, 189, 248, 0.32);
- color: #bae6fd;
- font-size: 11px;
- font-weight: 500;
- padding: 4px 8px;
- border-radius: 6px;
- cursor: pointer;
- text-decoration: none;
- transition: all 0.15s ease;
- }
- .cal-btn:hover {
- background: rgba(56, 189, 248, 0.25);
- border-color: #38bdf8;
- color: #fff;
- }
- .cal-btn.secondary {
- background: rgba(255, 255, 255, 0.05);
- border-color: var(--border);
- color: var(--muted);
- }
- .cal-btn.secondary:hover {
- background: rgba(255, 255, 255, 0.12);
- border-color: rgba(148, 163, 184, 0.45);
- color: #fff;
- }
- .popup-actions {
- display: flex;
- align-items: center;
- gap: 6px;
- margin-top: 8px;
- padding-top: 8px;
- border-top: 1px solid rgba(148, 163, 184, 0.18);
- }
- .leaflet-popup-content-wrapper, .leaflet-popup-tip {
- background: #0f172a;
- color: #f1f5f9;
- border: 1px solid rgba(148, 163, 184, 0.25);
- }
- .leaflet-popup-content { margin: 10px 12px; font-size: 12px; line-height: 1.45; }
- .osm-dark { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%); }
- .mobile-toggle {
- display: none;
- position: absolute;
- bottom: 18px;
- left: 50%;
- transform: translateX(-50%);
- z-index: 1000;
- background: #0f172a;
- color: #fff;
- border: 1px solid #38bdf8;
- padding: 8px 16px;
- border-radius: 999px;
- font-size: 13px;
- font-weight: 600;
- box-shadow: 0 6px 20px rgba(0,0,0,0.5);
- }
- @media (max-width: 820px) {
- .sidebar {
- position: absolute;
- top: 0;
- bottom: 0;
- left: 0;
- transform: translateX(-100%);
- }
- .sidebar.open { transform: translateX(0); }
- .mobile-toggle { display: block; }
- .search-box { width: 160px; }
- }
- </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Tour Radar 2026–2027</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --panel: rgba(13, 19, 32, 0.88);
+      --panel-solid: #0d1320;
+      --border: rgba(148, 163, 184, 0.16);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      z-index: 1000;
+      background: var(--panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 12px #38bdf8;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.6; }
+    }
+    h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+    .status-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .top-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .search-box {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      width: 220px;
+      outline: none;
+    }
+    .search-box:focus { border-color: var(--accent); }
+    .crossover-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .crossover-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+    .chip {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+      font-size: 11px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .chip:hover, .chip.active {
+      background: rgba(56, 189, 248, 0.28);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .main-wrap {
+      position: relative;
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+    #map {
+      flex: 1;
+      height: 100%;
+      width: 100%;
+      background: #080c14;
+    }
+    .sidebar {
+      width: 390px;
+      max-width: 92vw;
+      background: var(--panel);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 900;
+      transition: transform 0.25s ease;
+    }
+    .sidebar-section {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .artist-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+    }
+    .artist-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .artist-pill:hover { background: rgba(255,255,255,0.09); }
+    .artist-pill.active {
+      background: rgba(255,255,255,0.14);
+      border-color: var(--pill-color, #38bdf8);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .count-tag {
+      font-size: 10px;
+      color: var(--muted);
+      background: rgba(0,0,0,0.35);
+      padding: 1px 5px;
+      border-radius: 6px;
+    }
+    .time-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .time-pill {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .time-pill:hover { color: var(--text); }
+    .time-pill.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .custom-dates {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .date-input {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      flex: 1;
+      min-width: 0;
+      color-scheme: dark;
+    }
+    .date-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .clear-dates-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .clear-dates-btn:hover { color: #fff; border-color: var(--accent); }
+    .feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .tba-card {
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px dashed rgba(129, 140, 248, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .tba-card strong { color: #c7d2fe; }
+    .tba-card p { color: var(--muted); margin-top: 3px; font-size: 11px; }
+    .event-card {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--card-color, #38bdf8);
+      border-radius: 9px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .event-card:hover {
+      background: rgba(30, 41, 59, 0.9);
+      transform: translateX(2px);
+    }
+    .event-card.past-event {
+      opacity: 0.58;
+    }
+    .event-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      margin-bottom: 4px;
+      gap: 6px;
+    }
+    .event-artist { font-weight: 700; }
+    .event-date { color: var(--muted); }
+    .past-pill {
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(148, 163, 184, 0.15);
+      color: #cbd5e1;
+      margin-left: 5px;
+    }
+    .event-title { font-size: 13px; font-weight: 600; color: #f8fafc; }
+    .event-loc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .event-actions {
+      margin-top: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .cx-tag {
+      font-size: 10px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.12);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .cal-link {
+      font-size: 11px;
+      color: #7dd3fc;
+      text-decoration: none;
+      margin-left: auto;
+    }
+    .cal-link:hover { text-decoration: underline; }
+    .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+      background: #0f172a;
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .leaflet-popup-content { margin: 10px 12px; font-size: 12px; line-height: 1.45; }
+    .osm-dark { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%); }
+    .mobile-toggle {
+      display: none;
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: #0f172a;
+      color: #fff;
+      border: 1px solid #38bdf8;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    @media (max-width: 820px) {
+      .sidebar {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-toggle { display: block; }
+      .search-box { width: 160px; }
+    }
+  </style>
 </head>
 <body>
- <header>
- <div class="brand">
- <div class="pulse-dot"></div>
- <h1>Global Tour Radar 2027</h1>
- <span id="statusBadge" class="status-badge">Loading feed…</span>
- </div>
- <div class="top-controls">
- <div class="crossover-bar" id="crossoverBar">
- <span class="crossover-label">Crossovers:</span>
- </div>
- <input id="searchInput" class="search-box" type="text" placeholder="Search city, venue, artist…" />
- </div>
- </header>
-
- <div class="main-wrap">
- <aside class="sidebar" id="sidebar">
- <div class="sidebar-section">
- <div class="section-title">
- <span><span id="artistsCountLabel">Artists (13)</span> <button id="clearArtistsBtn" class="clear-artists-btn" style="display:none;" type="button">Clear</button></span>
- <span id="visibleCount">0 shows</span>
- </div>
- <div class="artist-grid" id="artistGrid"></div>
- </div>
- <div class="sidebar-section">
- <div class="section-title">
- <span>Timeframe</span>
- <div class="map-toggles">
- <button id="toggleLinesBtn" class="dates-toggle" type="button" disabled title="Select one or more artists to toggle tour route lines">Show Lines</button>
- <button id="toggleDatesBtn" class="dates-toggle" type="button" disabled title="Select one or more artists to toggle map date labels">Show Dates</button>
- </div>
- </div>
- <div class="time-pills" id="timePills">
- <button class="time-pill active" data-range="all">All Dates</button>
- <button class="time-pill" data-range="30d">Next 30 Days</button>
- <button class="time-pill" data-range="q1">Jan–Mar 2027</button>
- <button class="time-pill" data-range="spring">Apr–Jun 2027</button>
- <button class="time-pill" data-range="summer">Jul+ 2027</button>
- </div>
- </div>
- <div class="feed" id="eventFeed"></div>
- </aside>
- <div id="map"></div>
- <button class="mobile-toggle" id="mobileToggle">Toggle Tour List</button>
- </div>
-
- <script>
- const EMBEDDED_DATA = {"last_updated": "2026-12-14T16:05:00-08:00", "artists": {"RÜFÜS DU SOL": {"color": "#38BDF8", "status": "active", "note": "Pier 80 San Francisco headline show with Dixon & Jimi Jules"}, "Adriatique": {"color": "#A855F7", "status": "active", "note": "Global X series & festival dates across Americas and Europe"}, "Monolink": {"color": "#F59E0B", "status": "tba", "note": "No 2027 dates announced yet; monitoring for 2027 tour expansion"}, "Bedouin": {"color": "#EC4899", "status": "active", "note": "Middle East NYE & South America festival appearances"}, "WhoMadeWho": {"color": "#10B981", "status": "active", "note": "Asia, North America, Europe & Australia tour run"}, "ODESZA": {"color": "#6366F1", "status": "tba", "note": "Not currently on tour; monitoring for 2027 announcements"}, "Franky Rizardo": {"color": "#F97316", "status": "active", "note": "UK, South America & Caribbean club/festival dates"}, "FISHER": {"color": "#EF4444", "status": "active", "note": "North America, Palm Tree Festivals & Tomorrowland Brasil"}, "Fred again..": {"color": "#14B8A6", "status": "tba", "note": "No scheduled 2027 dates yet; monitoring for announcements"}, "Adam Ten": {"color": "#8B5CF6", "status": "active", "note": "Tulum, Rio, London & Coachella 2027"}, "PAWSA": {"color": "#FACC15", "status": "active", "note": "Australian summer dates"}, "Elderbrook": {"color": "#FB7185", "status": "active", "note": "Field Day Sydney, Snow Machine Japan & Heart on a Wire 2027 Tour"}, "Bob Moses": {"color": "#A3E635", "status": "active", "note": "South America summer run, Palm Tree WPB, West Coast club dates & Veld Festival 2027"}}, "events": [{"id": "eld-2027-01-01", "artist": "Elderbrook", "date": "2027-01-01", "display_date": "Jan 1, 2027", "city": "Sydney", "country": "Australia", "venue": "The Domain", "event_name": "Field Day Sydney 2027", "lat": -33.8688, "lng": 151.2153, "crossover": ""}, {"id": "fsh-2027-01-01", "artist": "FISHER", "date": "2027-01-01", "display_date": "Jan 1, 2027", "city": "Seattle, WA", "country": "USA", "venue": "WAMU Theater", "event_name": "New Year's Day Seattle", "lat": 47.5933, "lng": -122.3322, "crossover": ""}, {"id": "adm-2027-01-02", "artist": "Adam Ten", "date": "2027-01-02", "display_date": "Jan 2, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna / UX Arena", "event_name": "Amnesia 50 Years World Tour", "lat": 20.1754, "lng": -87.4988, "crossover": "Zamna Tulum"}, {"id": "adr-2027-01-03", "artist": "Adriatique", "date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "Punta del Este", "country": "Uruguay", "venue": "Fundación Pablo Atchugarry", "event_name": "Arcana Experience", "lat": -34.8631, "lng": -54.8286, "crossover": ""}, {"id": "frk-2027-01-03", "artist": "Franky Rizardo", "date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "Mar del Plata", "country": "Argentina", "venue": "Mute, Club de Mar", "event_name": "Mute Summer 2027", "lat": -38.0789, "lng": -57.5364, "crossover": ""}, {"id": "rds-2027-01-03", "artist": "RÜFÜS DU SOL", "date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "San Francisco, CA", "country": "USA", "venue": "Pier 80", "event_name": "RÜFÜS DU SOL (with Dixon & Jimi Jules)", "lat": 37.751, "lng": -122.3834, "crossover": ""}, {"id": "bob-2027-01-06", "artist": "Bob Moses", "date": "2027-01-06", "display_date": "Jan 6, 2027", "city": "Punta del Este", "country": "Uruguay", "venue": "The Grand Hotel", "event_name": "Bob Moses at The Grand Hotel", "lat": -34.9377, "lng": -54.9221, "crossover": ""}, {"id": "adr-2027-01-08", "artist": "Adriatique", "date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "X Forever at Zamna Tulum", "lat": 20.1754, "lng": -87.4988, "crossover": "Zamna Tulum"}, {"id": "bed-2027-01-08", "artist": "Bedouin", "date": "2027-01-08", "display_date": "Jan 8–10, 2027", "city": "Cartagena", "country": "Colombia", "venue": "La Boquilla Beach", "event_name": "Buena Vida Beach Festival", "lat": 10.4833, "lng": -75.4958, "crossover": ""}, {"id": "wmw-2027-01-08", "artist": "WhoMadeWho", "date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "X Tulum (with Adriatique)", "lat": 20.1754, "lng": -87.4988, "crossover": "Zamna Tulum"}, {"id": "bob-2027-01-09-fln", "artist": "Bob Moses", "date": "2027-01-09", "display_date": "Jan 9, 2027", "city": "Florianópolis", "country": "Brazil", "venue": "Stage Music Park (Jurerê)", "event_name": "INFNTY Festival 2027", "lat": -27.4478, "lng": -48.5008, "crossover": ""}, {"id": "bob-2027-01-09-rio", "artist": "Bob Moses", "date": "2027-01-09", "display_date": "Jan 9, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Templo (Alto da Boa Vista)", "event_name": "Templo | Bob Moses", "lat": -22.9698, "lng": -43.2856, "crossover": ""}, {"id": "fsh-2027-01-22", "artist": "FISHER", "date": "2027-01-22", "display_date": "Jan 22, 2027", "city": "Las Vegas, NV", "country": "USA", "venue": "OMNIA Nightclub", "event_name": "FISHER Las Vegas Residency", "lat": 36.1162, "lng": -115.1745, "crossover": ""}, {"id": "paw-2027-01-24", "artist": "PAWSA", "date": "2027-01-24", "display_date": "Jan 24, 2027", "city": "Melbourne", "country": "Australia", "venue": "Flemington Racecourse", "event_name": "Circoloco Melbourne", "lat": -37.7905, "lng": 144.9125, "crossover": ""}, {"id": "paw-2027-01-25", "artist": "PAWSA", "date": "2027-01-25", "display_date": "Jan 25, 2027", "city": "Sydney", "country": "Australia", "venue": "Hordern Pavilion", "event_name": "PAWSA Sydney", "lat": -33.8926, "lng": 151.2226, "crossover": ""}, {"id": "adm-2027-02-06", "artist": "Adam Ten", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA Carnaval 2027", "lat": -22.894, "lng": -43.1794, "crossover": "BOMA Carnaval Rio"}, {"id": "adr-2027-02-06", "artist": "Adriatique", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Balneário Camboriú", "country": "Brazil", "venue": "Greenvalley", "event_name": "Greenvalley Summer", "lat": -27.0189, "lng": -48.6542, "crossover": ""}, {"id": "bob-2027-02-06", "artist": "Bob Moses", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "West Palm Beach, FL", "country": "USA", "venue": "Flagler Drive Waterfront", "event_name": "Palm Tree Music Festival", "lat": 26.7136, "lng": -80.0505, "crossover": "Palm Tree WPB"}, {"id": "fsh-2027-02-06", "artist": "FISHER", "date": "2027-02-06", "display_date": "Feb 6–7, 2027", "city": "West Palm Beach, FL", "country": "USA", "venue": "Flagler Drive Waterfront", "event_name": "Palm Tree Music Festival", "lat": 26.7136, "lng": -80.0505, "crossover": "Palm Tree WPB"}, {"id": "wmw-2027-02-06", "artist": "WhoMadeWho", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Los Angeles, CA", "country": "USA", "venue": "Reframe Studios", "event_name": "WhoMadeWho Live", "lat": 34.0345, "lng": -118.2348, "crossover": ""}, {"id": "adr-2027-02-07", "artist": "Adriatique", "date": "2027-02-07", "display_date": "Feb 7, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA Carnaval 2027", "lat": -22.894, "lng": -43.1794, "crossover": "BOMA Carnaval Rio"}, {"id": "wmw-2027-02-07", "artist": "WhoMadeWho", "date": "2027-02-07", "display_date": "Feb 7, 2027", "city": "San Diego, CA", "country": "USA", "venue": "Beach House Grill", "event_name": "Mission Beach Sunset Set", "lat": 32.7712, "lng": -117.2528, "crossover": ""}, {"id": "frk-2027-02-12", "artist": "Franky Rizardo", "date": "2027-02-12", "display_date": "Feb 12, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA Carnaval 2027", "lat": -22.894, "lng": -43.1794, "crossover": "BOMA Carnaval Rio"}, {"id": "fsh-2027-02-19", "artist": "FISHER", "date": "2027-02-19", "display_date": "Feb 19–20, 2027", "city": "Aspen, CO", "country": "USA", "venue": "Rio Grande Park", "event_name": "Palm Tree Music Festival Aspen", "lat": 39.1925, "lng": -106.8175, "crossover": ""}, {"id": "wmw-2027-02-19", "artist": "WhoMadeWho", "date": "2027-02-19", "display_date": "Feb 19–21, 2027", "city": "Mexico City", "country": "Mexico", "venue": "Autódromo Hermanos Rodríguez", "event_name": "EDC Mexico 2027", "lat": 19.4042, "lng": -99.0907, "crossover": "EDC Mexico"}, {"id": "adr-2027-02-20", "artist": "Adriatique", "date": "2027-02-20", "display_date": "Feb 20, 2027", "city": "Austin, TX", "country": "USA", "venue": "The Concourse Project", "event_name": "Adriatique at Concourse Project", "lat": 30.2147, "lng": -97.6974, "crossover": ""}, {"id": "fsh-2027-02-20", "artist": "FISHER", "date": "2027-02-20", "display_date": "Feb 19–21, 2027", "city": "Mexico City", "country": "Mexico", "venue": "Autódromo Hermanos Rodríguez", "event_name": "EDC Mexico 2027", "lat": 19.4042, "lng": -99.0907, "crossover": "EDC Mexico"}, {"id": "wmw-2027-02-20", "artist": "WhoMadeWho", "date": "2027-02-20", "display_date": "Feb 20, 2027", "city": "Brooklyn, NY", "country": "USA", "venue": "Unveiled", "event_name": "WhoMadeWho at Unveiled", "lat": 40.7214, "lng": -73.9574, "crossover": ""}, {"id": "adr-2027-02-21", "artist": "Adriatique", "date": "2027-02-21", "display_date": "Feb 19–21, 2027", "city": "Mexico City", "country": "Mexico", "venue": "Autódromo Hermanos Rodríguez", "event_name": "EDC Mexico 2027", "lat": 19.4042, "lng": -99.0907, "crossover": "EDC Mexico"}, {"id": "bob-2027-02-26", "artist": "Bob Moses", "date": "2027-02-26", "display_date": "Feb 26, 2027", "city": "Seattle, WA", "country": "USA", "venue": "The Shop", "event_name": "Bob Moses (Club Set)", "lat": 47.5831, "lng": -122.3263, "crossover": ""}, {"id": "bob-2027-02-27", "artist": "Bob Moses", "date": "2027-02-27", "display_date": "Feb 27, 2027", "city": "Portland, OR", "country": "USA", "venue": "REALM PDX", "event_name": "Bob Moses (Club Set)", "lat": 45.5245, "lng": -122.6587, "crossover": ""}, {"id": "eld-2027-03-02", "artist": "Elderbrook", "date": "2027-03-02", "display_date": "Mar 2–7, 2027", "city": "Hakuba", "country": "Japan", "venue": "Happo-One", "event_name": "Snow Machine Japan 2027", "lat": 36.7019, "lng": 137.8358, "crossover": ""}, {"id": "bob-2027-03-05", "artist": "Bob Moses", "date": "2027-03-05", "display_date": "Mar 5, 2027", "city": "South Lake Tahoe, CA", "country": "USA", "venue": "Heavenly Mountain Resort", "event_name": "Bob Moses at Heavenly", "lat": 38.9353, "lng": -119.94, "crossover": ""}, {"id": "fsh-2027-03-05", "artist": "FISHER", "date": "2027-03-05", "display_date": "Mar 5–6, 2027", "city": "Phoenix, AZ", "country": "USA", "venue": "Steele Indian School Park", "event_name": "M3F Festival 2027", "lat": 33.4958, "lng": -112.0672, "crossover": ""}, {"id": "adm-2027-03-06", "artist": "Adam Ten", "date": "2027-03-06", "display_date": "Mar 6, 2027", "city": "London", "country": "UK", "venue": "Roundhouse", "event_name": "Adam Ten Open to Close", "lat": 51.5433, "lng": -0.1518, "crossover": ""}, {"id": "bob-2027-03-12", "artist": "Bob Moses", "date": "2027-03-12", "display_date": "Mar 12, 2027", "city": "Phoenix, AZ", "country": "USA", "venue": "Walter Where?House", "event_name": "Bob Moses (Club Set)", "lat": 33.4718, "lng": -112.0362, "crossover": ""}, {"id": "bob-2027-03-13", "artist": "Bob Moses", "date": "2027-03-13", "display_date": "Mar 13, 2027", "city": "Los Angeles, CA", "country": "USA", "venue": "The Factory (560 S Mission Rd)", "event_name": "Bob Moses (Club Set)", "lat": 34.0398, "lng": -118.2279, "crossover": ""}, {"id": "frk-2027-03-17", "artist": "Franky Rizardo", "date": "2027-03-17", "display_date": "Mar 17–21, 2027", "city": "Saint Martin", "country": "Caribbean", "venue": "Happy Bay Beach", "event_name": "SXM Festival 2027", "lat": 18.0864, "lng": -63.0764, "crossover": ""}, {"id": "eld-2027-03-18", "artist": "Elderbrook", "date": "2027-03-18", "display_date": "Mar 18, 2027", "city": "Ottawa, ON", "country": "Canada", "venue": "HISTORY Ottawa", "event_name": "Heart on a Wire Tour", "lat": 45.4254, "lng": -75.6919, "crossover": ""}, {"id": "eld-2027-03-19", "artist": "Elderbrook", "date": "2027-03-19", "display_date": "Mar 19–20, 2027", "city": "Montréal, QC", "country": "Canada", "venue": "MTELUS", "event_name": "Heart on a Wire Tour (2 Nights)", "lat": 45.5106, "lng": -73.5632, "crossover": ""}, {"id": "eld-2027-03-23", "artist": "Elderbrook", "date": "2027-03-23", "display_date": "Mar 23, 2027", "city": "South Burlington, VT", "country": "USA", "venue": "Higher Ground Ballroom", "event_name": "Heart on a Wire Tour", "lat": 44.4673, "lng": -73.1782, "crossover": ""}, {"id": "eld-2027-03-24", "artist": "Elderbrook", "date": "2027-03-24", "display_date": "Mar 24, 2027", "city": "Portland, ME", "country": "USA", "venue": "State Theatre", "event_name": "Heart on a Wire Tour", "lat": 43.6542, "lng": -70.2627, "crossover": ""}, {"id": "eld-2027-03-25", "artist": "Elderbrook", "date": "2027-03-25", "display_date": "Mar 25, 2027", "city": "Boston, MA", "country": "USA", "venue": "Roadrunner", "event_name": "Heart on a Wire Tour", "lat": 42.3568, "lng": -71.1436, "crossover": ""}, {"id": "eld-2027-03-26", "artist": "Elderbrook", "date": "2027-03-26", "display_date": "Mar 26, 2027", "city": "Philadelphia, PA", "country": "USA", "venue": "The Fillmore Philadelphia", "event_name": "Heart on a Wire Tour", "lat": 39.9657, "lng": -75.1347, "crossover": ""}, {"id": "eld-2027-03-27", "artist": "Elderbrook", "date": "2027-03-27", "display_date": "Mar 27, 2027", "city": "Washington, DC", "country": "USA", "venue": "BERHTA", "event_name": "Heart on a Wire Tour", "lat": 38.9072, "lng": -77.0369, "crossover": ""}, {"id": "eld-2027-03-30", "artist": "Elderbrook", "date": "2027-03-30", "display_date": "Mar 30, 2027", "city": "Indianapolis, IN", "country": "USA", "venue": "Old National Centre", "event_name": "Heart on a Wire Tour", "lat": 39.7745, "lng": -86.1536, "crossover": ""}, {"id": "eld-2027-03-31", "artist": "Elderbrook", "date": "2027-03-31", "display_date": "Mar 31, 2027", "city": "Fayetteville, AR", "country": "USA", "venue": "Ozark Music Hall", "event_name": "Heart on a Wire Tour", "lat": 36.0626, "lng": -94.1574, "crossover": ""}, {"id": "eld-2027-04-01", "artist": "Elderbrook", "date": "2027-04-01", "display_date": "Apr 1, 2027", "city": "Kansas City, MO", "country": "USA", "venue": "The Truman", "event_name": "Heart on a Wire Tour", "lat": 39.0942, "lng": -94.5739, "crossover": ""}, {"id": "adr-2027-04-02", "artist": "Adriatique", "date": "2027-04-02", "display_date": "Apr 2–3, 2027", "city": "St. Moritz", "country": "Switzerland", "venue": "Salastrains", "event_name": "SunIce Festival St. Moritz", "lat": 46.5015, "lng": 9.8266, "crossover": ""}, {"id": "eld-2027-04-03", "artist": "Elderbrook", "date": "2027-04-03", "display_date": "Apr 3, 2027", "city": "Morrison, CO", "country": "USA", "venue": "Red Rocks Amphitheatre", "event_name": "Heart on a Wire Tour", "lat": 39.6654, "lng": -105.2057, "crossover": ""}, {"id": "wmw-2027-04-03", "artist": "WhoMadeWho", "date": "2027-04-03", "display_date": "Apr 3, 2027", "city": "Mannheim", "country": "Germany", "venue": "Maimarkthalle", "event_name": "Time Warp Germany", "lat": 49.4697, "lng": 8.5194, "crossover": ""}, {"id": "adm-2027-04-09", "artist": "Adam Ten", "date": "2027-04-09", "display_date": "Apr 9–11 & 16–18, 2027", "city": "Indio, CA", "country": "USA", "venue": "Empire Polo Club", "event_name": "Coachella 2027 (Weekends 1 & 2)", "lat": 33.6803, "lng": -116.2372, "crossover": "Coachella"}, {"id": "adr-2027-04-09", "artist": "Adriatique", "date": "2027-04-09", "display_date": "Apr 9, 2027", "city": "Kuusamo", "country": "Finland", "venue": "Ruka Ski Resort", "event_name": "X Games Ruka", "lat": 66.1653, "lng": 29.1467, "crossover": ""}, {"id": "wmw-2027-04-09", "artist": "WhoMadeWho", "date": "2027-04-09", "display_date": "Apr 9, 2027", "city": "Sydney", "country": "Australia", "venue": "The Roundhouse UNSW", "event_name": "WhoMadeWho Australia Tour", "lat": -33.9173, "lng": 151.2266, "crossover": ""}, {"id": "wmw-2027-04-10", "artist": "WhoMadeWho", "date": "2027-04-10", "display_date": "Apr 10, 2027", "city": "Melbourne", "country": "Australia", "venue": "Northcote Theatre", "event_name": "WhoMadeWho Australia Tour", "lat": -37.7689, "lng": 144.9994, "crossover": ""}, {"id": "adr-2027-04-17", "artist": "Adriatique", "date": "2027-04-17", "display_date": "Apr 17, 2027", "city": "Madrid", "country": "Spain", "venue": "IFEMA Madrid", "event_name": "X Madrid", "lat": 40.4658, "lng": -3.6163, "crossover": ""}, {"id": "fsh-2027-04-30", "artist": "FISHER", "date": "2027-04-30", "display_date": "Apr 30 – May 2, 2027", "city": "Itu (São Paulo)", "country": "Brazil", "venue": "Parque Maeda", "event_name": "Tomorrowland Brasil 2027", "lat": -23.3564, "lng": -47.3408, "crossover": ""}, {"id": "adr-2027-05-29", "artist": "Adriatique", "date": "2027-05-29", "display_date": "May 29, 2027", "city": "Chicago, IL", "country": "USA", "venue": "Navy Pier", "event_name": "Navy Pier Open Air", "lat": 41.8917, "lng": -87.6043, "crossover": ""}, {"id": "eld-2027-06-11", "artist": "Elderbrook", "date": "2027-06-11", "display_date": "Jun 11–13, 2027", "city": "Wicklow", "country": "Ireland", "venue": "Glendalough Estate", "event_name": "Beyond the Pale Festival 2027", "lat": 53.012, "lng": -6.3298, "crossover": ""}, {"id": "adr-2027-06-12", "artist": "Adriatique", "date": "2027-06-12", "display_date": "Jun 11–12, 2027", "city": "Toronto, ON", "country": "Canada", "venue": "Port Lands", "event_name": "X Forever: Toronto", "lat": 43.6426, "lng": -79.3422, "crossover": ""}, {"id": "adr-2027-06-17", "artist": "Adriatique", "date": "2027-06-17", "display_date": "Jun 17, 2027", "city": "Barcelona", "country": "Spain", "venue": "Parc del Fòrum", "event_name": "Adriatique at Off-Sónar", "lat": 41.4106, "lng": 2.2219, "crossover": ""}, {"id": "adr-2027-06-19", "artist": "Adriatique", "date": "2027-06-19", "display_date": "Jun 19, 2027", "city": "London", "country": "UK", "venue": "Fulham Palace", "event_name": "Adriatique All Day Long", "lat": 51.4694, "lng": -0.2147, "crossover": ""}, {"id": "fsh-2027-07-11", "artist": "FISHER", "date": "2027-07-11", "display_date": "Jul 11, 2027", "city": "Calgary, AB", "country": "Canada", "venue": "Badlands Tent", "event_name": "Badlands Music Festival", "lat": 51.0453, "lng": -114.0631, "crossover": ""}, {"id": "bob-2027-07-30", "artist": "Bob Moses", "date": "2027-07-30", "display_date": "Jul 30 – Aug 1, 2027", "city": "Toronto, ON", "country": "Canada", "venue": "Downsview Park", "event_name": "Veld Music Festival 2027", "lat": 43.7436, "lng": -79.4836, "crossover": ""}, {"id": "fsh-2027-08-07", "artist": "FISHER", "date": "2027-08-07", "display_date": "Aug 7–8, 2027", "city": "Montréal, QC", "country": "Canada", "venue": "Parc Jean-Drapeau", "event_name": "ÎLESONIQ 2027", "lat": 45.5117, "lng": -73.5335, "crossover": ""}]};
-
- let appData = EMBEDDED_DATA;
- let selectedArtists = new Set();
- let showRouteLines = true;
- let showMapDates = false;
- let selectedRange = "all";
- let selectedCrossover = "";
- let searchQuery = "";
-
- const WORLD_BOUNDS = [[-85, -180], [85, 180]];
-
- const map = L.map("map", {
- zoomControl: false,
- zoomSnap: 0.25,
- maxBounds: WORLD_BOUNDS,
- maxBoundsViscosity: 1.0
- }).setView([22, -15], 2.3);
- L.control.zoom({ position: "topright" }).addTo(map);
-
- const esriBase = L.tileLayer(
- "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
- { attribution: "Tiles &copy; Esri", maxZoom: 16, noWrap: true, bounds: WORLD_BOUNDS }
- ).addTo(map);
-
- const esriLabels = L.tileLayer(
- "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
- { attribution: "", maxZoom: 16, noWrap: true, bounds: WORLD_BOUNDS }
- ).addTo(map);
-
- let fallbackUsed = false;
- esriBase.on("tileerror", () => {
- if (fallbackUsed) return;
- fallbackUsed = true;
- map.removeLayer(esriBase);
- map.removeLayer(esriLabels);
- L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
- attribution: "&copy; OpenStreetMap contributors",
- className: "osm-dark",
- maxZoom: 18,
- noWrap: true,
- bounds: WORLD_BOUNDS
- }).addTo(map);
- });
-
- function syncMinZoom() {
- const oneEarthZoom = map.getBoundsZoom(WORLD_BOUNDS, true);
- map.setMinZoom(oneEarthZoom);
- if (map.getZoom() < oneEarthZoom) {
- map.setZoom(oneEarthZoom);
- }
- }
-
- syncMinZoom();
- window.addEventListener("resize", syncMinZoom);
- map.on("zoomend", () => {
- if (typeof window._redrawTourRoutes === "function") {
- window._redrawTourRoutes();
- }
- if (typeof window._redrawDateLabels === "function") {
- window._redrawDateLabels();
- }
- });
-
-
- function getTodayISO() {
- const now = new Date();
- const y = now.getFullYear();
- const m = String(now.getMonth() + 1).padStart(2, "0");
- const d = String(now.getDate()).padStart(2, "0");
- return `${y}-${m}-${d}`;
- }
-
- function getEffectiveEndISO(ev) {
- if (ev.end_date && /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date) && ev.end_date >= ev.date) {
- return ev.end_date;
- }
- if (ev.display_date && ev.date) {
- const [yStr, mStr, dStr] = ev.date.split("-");
- const year = Number(yStr);
- const startMonth = Number(mStr);
- const startDay = Number(dStr);
- const disp = ev.display_date.trim();
- const crossMatch = disp.match(/^([A-Za-z]{3})\s+(\d{1,2})\s*[–-]\s*([A-Za-z]{3})\s+(\d{1,2})/);
- const sameMatch = disp.match(/^([A-Za-z]{3})\s+(\d{1,2})\s*[–-]\s*(\d{1,2})/);
- if (crossMatch) {
- const m1 = MONTHS_MAP[crossMatch[1].toLowerCase()];
- const d1 = Number(crossMatch[2]);
- const m2 = MONTHS_MAP[crossMatch[3].toLowerCase()];
- const d2 = Number(crossMatch[4]);
- if (m1 === startMonth && d1 === startDay && m2) {
- return `${year}-${pad2(m2)}-${pad2(d2)}`;
- }
- } else if (sameMatch) {
- const m1 = MONTHS_MAP[sameMatch[1].toLowerCase()];
- const d1 = Number(sameMatch[2]);
- const d2 = Number(sameMatch[3]);
- if (m1 === startMonth && d1 === startDay && d2 >= d1) {
- return `${year}-${pad2(m1)}-${pad2(d2)}`;
- }
- }
- }
- return ev.date;
- }
-
- function isEventPast(ev, todayISO) {
- const endISO = getEffectiveEndISO(ev);
- return Boolean(endISO && endISO < todayISO);
- }
-
- function getAll2027Events() {
- const mapById = new Map();
- const activeList = Array.isArray(appData.events) ? appData.events : [];
- const pastList = Array.isArray(appData.past_events) ? appData.past_events : [];
- [...pastList, ...activeList].forEach(ev => {
- if (!ev || !ev.date || ev.date < "2027-01-01" || ev.date > "2027-12-31") return;
- const key = ev.id || `${ev.artist}|${ev.date}|${ev.city}`;
- mapById.set(key, ev);
- });
- return Array.from(mapById.values()).sort((a, b) => a.date.localeCompare(b.date));
- }
-
- const MONTHS_MAP = {
- jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6,
- jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12
- };
-
- function pad2(n) {
- return String(n).padStart(2, "0");
- }
-
- function addDaysISO(isoDate, days) {
- const [y, m, d] = isoDate.split("-").map(Number);
- const dt = new Date(Date.UTC(y, m - 1, d + days));
- return `${dt.getUTCFullYear()}-${pad2(dt.getUTCMonth() + 1)}-${pad2(dt.getUTCDate())}`;
- }
-
- function getCalendarDateRange(ev) {
- const startStr = ev.date;
- let endStr = startStr;
-
- if (ev.end_date && /^\d{4}-\d{2}-\d{2}$/.test(ev.end_date) && ev.end_date >= startStr) {
- endStr = ev.end_date;
- } else if (ev.display_date) {
- const [yStr, mStr, dStr] = startStr.split("-");
- const year = Number(yStr);
- const startMonth = Number(mStr);
- const startDay = Number(dStr);
- const disp = ev.display_date.trim();
-
- // Cross-month range e.g. "Apr 30 – May 2, 2027"
- const crossMatch = disp.match(/^([A-Za-z]{3})\s+(\d{1,2})\s*[–-]\s*([A-Za-z]{3})\s+(\d{1,2})/);
- // Same-month range e.g. "Jan 8–10, 2027" or "Apr 9–11 & 16–18, 2027"
- const sameMatch = disp.match(/^([A-Za-z]{3})\s+(\d{1,2})\s*[–-]\s*(\d{1,2})/);
-
- if (crossMatch) {
- const m1 = MONTHS_MAP[crossMatch[1].toLowerCase()];
- const d1 = Number(crossMatch[2]);
- const m2 = MONTHS_MAP[crossMatch[3].toLowerCase()];
- const d2 = Number(crossMatch[4]);
- if (m1 === startMonth && d1 === startDay && m2) {
- endStr = `${year}-${pad2(m2)}-${pad2(d2)}`;
- }
- } else if (sameMatch) {
- const m1 = MONTHS_MAP[sameMatch[1].toLowerCase()];
- const d1 = Number(sameMatch[2]);
- const d2 = Number(sameMatch[3]);
- if (m1 === startMonth && d1 === startDay && d2 >= d1) {
- endStr = `${year}-${pad2(m1)}-${pad2(d2)}`;
- }
- }
- }
-
- const exclusiveEndStr = addDaysISO(endStr, 1);
- return {
- startCompact: startStr.replace(/-/g, ""),
- endCompact: exclusiveEndStr.replace(/-/g, "")
- };
- }
-
- function escapeICS(str) {
- return String(str || "")
- .replace(/\\/g, "\\\\")
- .replace(/;/g, "\\;")
- .replace(/,/g, "\\,")
- .replace(/\r?\n/g, "\\n");
- }
-
- function buildGoogleCalendarUrl(ev) {
- const { startCompact, endCompact } = getCalendarDateRange(ev);
- const title = `${ev.artist} — ${ev.event_name}`;
- const location = `${ev.venue}, ${ev.city}, ${ev.country}`;
- const descLines = [
- `Artist: ${ev.artist}`,
- `Event: ${ev.event_name}`,
- `Dates: ${ev.display_date}`,
- `Venue: ${ev.venue} (${ev.city}, ${ev.country})`,
- ev.crossover ? `Festival Crossover: ${ev.crossover}` : "",
- "Tracked via Global Tour Radar 2027: https://daviddoellstedt.github.io/tour_radar/"
- ].filter(Boolean);
-
- const params = new URLSearchParams({
- action: "TEMPLATE",
- text: title,
- dates: `${startCompact}/${endCompact}`,
- location,
- details: descLines.join("\n")
- });
- return `https://calendar.google.com/calendar/render?${params.toString()}`;
- }
-
- function downloadEventICS(ev) {
- const { startCompact, endCompact } = getCalendarDateRange(ev);
- const title = `${ev.artist} — ${ev.event_name}`;
- const location = `${ev.venue}, ${ev.city}, ${ev.country}`;
- const descLines = [
- `Artist: ${ev.artist}`,
- `Event: ${ev.event_name}`,
- `Dates: ${ev.display_date}`,
- `Venue: ${ev.venue} (${ev.city}, ${ev.country})`,
- ev.crossover ? `Festival Crossover: ${ev.crossover}` : "",
- "Tracked via Global Tour Radar 2027: https://daviddoellstedt.github.io/tour_radar/"
- ].filter(Boolean);
-
- const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
- const uid = `${ev.id || (ev.artist + "-" + ev.date).replace(/\s+/g, "-")}@tour-radar-2027`;
-
- const icsLines = [
- "BEGIN:VCALENDAR",
- "VERSION:2.0",
- "PRODID:-//Global Tour Radar 2027//EN",
- "CALSCALE:GREGORIAN",
- "METHOD:PUBLISH",
- "BEGIN:VEVENT",
- `UID:${escapeICS(uid)}`,
- `DTSTAMP:${stamp}`,
- `DTSTART;VALUE=DATE:${startCompact}`,
- `DTEND;VALUE=DATE:${endCompact}`,
- `SUMMARY:${escapeICS(title)}`,
- `LOCATION:${escapeICS(location)}`,
- `DESCRIPTION:${escapeICS(descLines.join("\n"))}`,
- (typeof ev.lat === "number" && typeof ev.lng === "number") ? `GEO:${ev.lat};${ev.lng}` : "",
- "END:VEVENT",
- "END:VCALENDAR"
- ].filter(Boolean);
-
- const blob = new Blob([icsLines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
- const url = URL.createObjectURL(blob);
- const a = document.createElement("a");
- const safeSlug = `${ev.artist}-${ev.city}-${ev.date}`
- .toLowerCase()
- .replace(/[^a-z0-9]+/g, "-")
- .replace(/^-|-$/g, "");
- a.href = url;
- a.download = `${safeSlug}.ics`;
- document.body.appendChild(a);
- a.click();
- document.body.removeChild(a);
- setTimeout(() => URL.revokeObjectURL(url), 1000);
- }
-
- const markerLayer = L.layerGroup().addTo(map);
- const routeLayer = L.layerGroup().addTo(map);
- const dateLabelLayer = L.layerGroup().addTo(map);
- const markerIndex = new Map();
-
- async function loadData() {
- const badge = document.getElementById("statusBadge");
- try {
- const res = await fetch(`./events.json?t=${Date.now()}`);
- if (!res.ok) throw new Error("HTTP " + res.status);
- const json = await res.json();
- if (json && Array.isArray(json.events)) {
- appData = json;
- const dt = json.last_updated ? new Date(json.last_updated).toLocaleDateString() : "Live";
- badge.textContent = `Live events.json • Updated ${dt}`;
- }
- } catch (err) {
- badge.textContent = "Embedded Snapshot • Ready";
- }
- initUI();
- render();
- requestAnimationFrame(() => {
- map.invalidateSize();
- syncMinZoom();
- });
- }
-
- function initUI() {
- const todayISO = getTodayISO();
- const upcoming2027 = getAll2027Events().filter(e => !isEventPast(e, todayISO));
- const crossoverBar = document.getElementById("crossoverBar");
- const crossovers = [...new Set(upcoming2027.map(e => e.crossover).filter(Boolean))];
- crossovers.forEach(cx => {
- const btn = document.createElement("button");
- btn.className = "chip";
- btn.textContent = cx;
- btn.onclick = () => {
- selectedCrossover = selectedCrossover === cx ? "" : cx;
- selectedArtists.clear();
- document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.textContent === selectedCrossover));
- updateArtistButtons();
- render(true);
- };
- crossoverBar.appendChild(btn);
- });
-
- const artistKeys = Object.keys(appData.artists);
- const countLabel = document.getElementById("artistsCountLabel");
- if (countLabel) countLabel.textContent = `Artists (${artistKeys.length})`;
- const grid = document.getElementById("artistGrid");
- grid.innerHTML = "";
-
- const events2027 = upcoming2027;
- const allBtn = document.createElement("button");
- allBtn.className = "artist-pill active";
- allBtn.dataset.artist = "ALL";
- allBtn.innerHTML = `<span class="dot" style="background:#38bdf8"></span><span>All</span><span class="count-tag">${events2027.length}</span>`;
- allBtn.onclick = () => {
- selectedArtists.clear();
- selectedCrossover = "";
- document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
- updateArtistButtons();
- render(true);
- };
- grid.appendChild(allBtn);
-
- const clearBtn = document.getElementById("clearArtistsBtn");
- if (clearBtn) {
- clearBtn.onclick = () => {
- selectedArtists.clear();
- updateArtistButtons();
- render(true);
- };
- }
-
- Object.entries(appData.artists).forEach(([name, meta]) => {
- const count = events2027.filter(e => e.artist === name).length;
- const btn = document.createElement("button");
- btn.className = "artist-pill";
- btn.dataset.artist = name;
- btn.style.setProperty("--pill-color", meta.color);
- const tag = count === 0 ? "TBA" : count;
- btn.innerHTML = `<span class="dot" style="background:${meta.color}"></span><span>${name}</span><span class="count-tag">${tag}</span>`;
- btn.onclick = () => {
- if (selectedArtists.has(name)) {
- selectedArtists.delete(name);
- } else {
- selectedArtists.add(name);
- }
- selectedCrossover = "";
- document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
- updateArtistButtons();
- render(true);
- };
- grid.appendChild(btn);
- });
-
- document.querySelectorAll(".time-pill").forEach(btn => {
- btn.onclick = () => {
- selectedRange = btn.dataset.range;
- document.querySelectorAll(".time-pill").forEach(b => b.classList.toggle("active", b === btn));
- render(true);
- };
- });
-
- document.getElementById("searchInput").addEventListener("input", e => {
- searchQuery = e.target.value.trim().toLowerCase();
- render(false);
- });
-
- const toggleLinesBtn = document.getElementById("toggleLinesBtn");
- if (toggleLinesBtn) {
- toggleLinesBtn.onclick = () => {
- if (selectedArtists.size === 0) return;
- showRouteLines = !showRouteLines;
- updateLineToggleButton();
- if (typeof window._redrawTourRoutes === "function") {
- window._redrawTourRoutes();
- }
- };
- }
-
- const toggleDatesBtn = document.getElementById("toggleDatesBtn");
- if (toggleDatesBtn) {
- toggleDatesBtn.onclick = () => {
- if (selectedArtists.size === 0) return;
- showMapDates = !showMapDates;
- updateDateToggleButton();
- if (typeof window._redrawDateLabels === "function") {
- window._redrawDateLabels();
- }
- };
- }
-
- document.getElementById("mobileToggle").onclick = () => {
- document.getElementById("sidebar").classList.toggle("open");
- };
- }
-
- function updateArtistButtons() {
- const isAll = selectedArtists.size === 0;
- document.querySelectorAll(".artist-pill").forEach(btn => {
- const artist = btn.dataset.artist;
- if (artist === "ALL") {
- btn.classList.toggle("active", isAll);
- } else {
- btn.classList.toggle("active", selectedArtists.has(artist));
- }
- });
- const countLabel = document.getElementById("artistsCountLabel");
- const clearBtn = document.getElementById("clearArtistsBtn");
- const totalArtists = Object.keys(appData.artists).length;
- if (countLabel) {
- countLabel.textContent = isAll
- ? `Artists (${totalArtists})`
- : `Artists (${selectedArtists.size} of ${totalArtists})`;
- }
- if (clearBtn) {
- clearBtn.style.display = isAll ? "none" : "inline";
- }
- updateLineToggleButton();
- updateDateToggleButton();
- }
-
- function updateLineToggleButton() {
- const btn = document.getElementById("toggleLinesBtn");
- if (!btn) return;
- const hasArtists = selectedArtists.size > 0;
- btn.disabled = !hasArtists;
- btn.classList.toggle("active", hasArtists && showRouteLines);
- btn.textContent = hasArtists && showRouteLines ? "Lines: On" : "Show Lines";
- btn.title = hasArtists
- ? "Toggle tour route lines and directional arrows for selected artists"
- : "Select one or more artists to toggle tour route lines";
- }
-
- function updateDateToggleButton() {
- const btn = document.getElementById("toggleDatesBtn");
- if (!btn) return;
- const hasArtists = selectedArtists.size > 0;
- btn.disabled = !hasArtists;
- btn.classList.toggle("active", hasArtists && showMapDates);
- btn.textContent = hasArtists && showMapDates ? "Dates: On" : "Show Dates";
- btn.title = hasArtists
- ? "Toggle compact date labels next to selected artist pins"
- : "Select one or more artists to toggle map date labels";
- }
-
- function formatShortMapDate(ev) {
- if (ev.display_date) {
- const noYear = ev.display_date.replace(/,\s*20\d{2}$/, "").trim();
- const ampIdx = noYear.indexOf("&");
- return ampIdx > 0 ? noYear.slice(0, ampIdx).trim() : noYear;
- }
- if (ev.date) {
- const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
- const parts = ev.date.split("-");
- if (parts.length === 3) {
- return `${months[Number(parts[1]) - 1]} ${Number(parts[2])}`;
- }
- }
- return "";
- }
-
- function filterEvents() {
- const baseDate = new Date();
- baseDate.setHours(0, 0, 0, 0);
- const todayISO = getTodayISO();
- const isSingleArtistRoute = selectedArtists.size === 1 && !selectedCrossover;
-
- return getAll2027Events().filter(ev => {
- if (!ev.date || ev.date < "2027-01-01" || ev.date > "2027-12-31") return false;
- if (selectedArtists.size > 0 && !selectedArtists.has(ev.artist)) return false;
- if (selectedCrossover && ev.crossover !== selectedCrossover) return false;
-
- const past = isEventPast(ev, todayISO);
- // Keep general/multi-artist views strictly upcoming; show completed trail only in single-artist route view
- if (past && !isSingleArtistRoute) return false;
-
- if (searchQuery) {
- const hay = `${ev.artist} ${ev.city} ${ev.country} ${ev.venue} ${ev.event_name} ${ev.crossover || ""}`.toLowerCase();
- if (!hay.includes(searchQuery)) return false;
- }
- if (selectedRange !== "all") {
- const d = new Date(ev.date + "T00:00:00");
- if (selectedRange === "30d") {
- const diff = (d - baseDate) / (1000 * 60 * 60 * 24);
- if (diff < 0 || diff > 35) return false;
- } else if (selectedRange === "q1") {
- if (ev.date < "2027-01-01" || ev.date > "2027-03-31") return false;
- } else if (selectedRange === "spring") {
- if (ev.date < "2027-04-01" || ev.date > "2027-06-30") return false;
- } else if (selectedRange === "summer") {
- if (ev.date < "2027-07-01") return false;
- }
- }
- return true;
- });
- }
-
- function spiderfyCoords(events) {
- const groups = new Map();
- events.forEach(ev => {
- const key = `${ev.lat.toFixed(3)},${ev.lng.toFixed(3)}`;
- if (!groups.has(key)) groups.set(key, []);
- groups.get(key).push(ev);
- });
- const result = [];
- groups.forEach(list => {
- if (list.length === 1) {
- result.push({ ...list[0], plotLat: list[0].lat, plotLng: list[0].lng });
- } else {
- const radius = 0.035;
- list.forEach((ev, idx) => {
- const angle = (2 * Math.PI * idx) / list.length;
- result.push({
- ...ev,
- plotLat: ev.lat + radius * Math.cos(angle),
- plotLng: ev.lng + radius * Math.sin(angle)
- });
- });
- }
- });
- return result;
- }
-
- function render(fitBounds = false) {
- markerLayer.clearLayers();
- routeLayer.clearLayers();
- dateLabelLayer.clearLayers();
- markerIndex.clear();
-
- const todayISO = getTodayISO();
- const filtered = filterEvents().map(ev => ({
- ...ev,
- isPast: isEventPast(ev, todayISO)
- }));
- const upcomingFiltered = filtered.filter(ev => !ev.isPast);
- const pastFiltered = filtered.filter(ev => ev.isPast);
-
- const countEl = document.getElementById("visibleCount");
- if (pastFiltered.length > 0) {
- countEl.textContent = `${upcomingFiltered.length} upcoming • ${pastFiltered.length} past`;
- } else {
- countEl.textContent = `${upcomingFiltered.length} show${upcomingFiltered.length === 1 ? "" : "s"}`;
- }
-
- const plotted = spiderfyCoords(filtered);
- const latLngs = [];
-
- plotted.forEach(ev => {
- const baseColor = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
- const pinColor = ev.isPast ? "#64748b" : baseColor;
- const pinSize = ev.isPast ? 10 : 14;
- const pinAnchor = pinSize / 2;
- const pinStyle = ev.isPast
- ? `width:${pinSize}px;height:${pinSize}px;border-radius:50%;background:${pinColor};border:1.5px solid #080c14;opacity:0.55;`
- : `width:${pinSize}px;height:${pinSize}px;border-radius:50%;background:${pinColor};border:2px solid #080c14;box-shadow:0 0 12px ${pinColor};`;
-
- const icon = L.divIcon({
- className: "custom-pin",
- html: `<div style="${pinStyle}"></div>`,
- iconSize: [pinSize, pinSize],
- iconAnchor: [pinAnchor, pinAnchor]
- });
-
- const marker = L.marker([ev.plotLat, ev.plotLng], {
- icon,
- zIndexOffset: ev.isPast ? -200 : 100
- }).addTo(markerLayer);
-
- const popupEl = document.createElement("div");
- popupEl.innerHTML = `
- <div style="color:${ev.isPast ? "#94a3b8" : baseColor};font-weight:700;font-size:13px;">
- ${ev.artist}${ev.isPast ? `<span class="past-badge">Completed</span>` : ""}
- </div>
- <div style="font-weight:600;margin:2px 0;">${ev.event_name}</div>
- <div>${ev.display_date}</div>
- <div style="color:#94a3b8;">${ev.venue} • ${ev.city}, ${ev.country}</div>
- ${ev.crossover ? `<div style="margin-top:4px;color:#38bdf8;font-size:11px;">★ ${ev.crossover}</div>` : ""}
- <div class="popup-actions">
- <a class="cal-btn" href="${buildGoogleCalendarUrl(ev)}" target="_blank" rel="noopener noreferrer">+ Google Calendar ↗</a>
- <button type="button" class="cal-btn secondary" data-action="ics" title="Download .ics file for Apple Calendar or Outlook">.ics</button>
- </div>
- `;
- popupEl.querySelector('[data-action="ics"]').onclick = () => downloadEventICS(ev);
- marker.bindPopup(popupEl);
- markerIndex.set(ev.id, marker);
- latLngs.push([ev.plotLat, ev.plotLng]);
- });
-
- function addRouteArrow(fromLatLng, toLatLng, color, opacity, size) {
- const p1 = map.latLngToLayerPoint(fromLatLng);
- const p2 = map.latLngToLayerPoint(toLatLng);
- const dx = p2.x - p1.x;
- const dy = p2.y - p1.y;
- const pixelDist = Math.hypot(dx, dy);
- // Skip arrow if markers are practically overlapping at current zoom
- if (pixelDist < 22) return;
-
- // Place arrow at 55% along the segment in screen space so Mercator distortion doesn't skew the angle
- const midPoint = L.point(p1.x + dx * 0.55, p1.y + dy * 0.55);
- const midLatLng = map.layerPointToLatLng(midPoint);
- const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
-
- const arrowIcon = L.divIcon({
- className: "route-arrow",
- html: `<svg width="${size}" height="${size}" viewBox="0 0 16 16" style="display:block;transform:rotate(${angleDeg}deg);opacity:${opacity};filter:drop-shadow(0 0 3px rgba(8,12,20,0.95));"><path d="M2 2.5 L14 8 L2 13.5 L5.2 8 Z" fill="${color}"/></svg>`,
- iconSize: [size, size],
- iconAnchor: [size / 2, size / 2]
- });
-
- L.marker(midLatLng, {
- icon: arrowIcon,
- interactive: false,
- keyboard: false,
- zIndexOffset: -50
- }).addTo(routeLayer);
- }
-
- function drawSelectedRoutes() {
- routeLayer.clearLayers();
- if (!showRouteLines || selectedArtists.size === 0) return;
-
- const plottedById = new Map(plotted.map(e => [e.id, e]));
- selectedArtists.forEach(artistName => {
- const artistEvents = plotted
- .filter(e => e.artist === artistName)
- .sort((a, b) => a.date.localeCompare(b.date));
- if (artistEvents.length > 1) {
- const activeColor = (appData.artists[artistName] && appData.artists[artistName].color) || "#38bdf8";
- for (let i = 0; i < artistEvents.length - 1; i++) {
- const fromEv = artistEvents[i];
- const toEv = artistEvents[i + 1];
- // Segment between two past stops is gray; transition leg to an upcoming stop stays active artist color
- const isCompletedLeg = fromEv.isPast && toEv.isPast;
- const legColor = isCompletedLeg ? "#64748b" : activeColor;
- const legOpacity = isCompletedLeg ? 0.45 : 0.85;
- const fromCoords = [fromEv.plotLat, fromEv.plotLng];
- const toCoords = [toEv.plotLat, toEv.plotLng];
-
- L.polyline([fromCoords, toCoords], {
- color: legColor,
- weight: isCompletedLeg ? 1.5 : 2,
- opacity: legOpacity,
- dashArray: "6, 6"
- }).addTo(routeLayer);
-
- addRouteArrow(
- fromCoords,
- toCoords,
- legColor,
- isCompletedLeg ? 0.55 : 0.92,
- isCompletedLeg ? 11 : 14
- );
- }
- }
- });
- }
-
- window._redrawTourRoutes = drawSelectedRoutes;
- drawSelectedRoutes();
-
- function drawDateLabels() {
- dateLabelLayer.clearLayers();
- if (!showMapDates || selectedArtists.size === 0) return;
-
- // Prioritize upcoming dates first, then chronological order for clean label placement
- const ordered = [...plotted].sort((a, b) => {
- if (a.isPast !== b.isPast) return a.isPast ? 1 : -1;
- return a.date.localeCompare(b.date);
- });
-
- const placedBoxes = [];
- ordered.forEach(ev => {
- const labelText = formatShortMapDate(ev);
- if (!labelText) return;
-
- const pt = map.latLngToLayerPoint([ev.plotLat, ev.plotLng]);
- const estWidth = Math.max(42, labelText.length * 6.2 + 12);
- const estHeight = 18;
- const box = {
- left: pt.x + 9,
- right: pt.x + 9 + estWidth,
- top: pt.y - estHeight / 2,
- bottom: pt.y + estHeight / 2
- };
-
- const overlaps = placedBoxes.some(b =>
- !(box.right < b.left || box.left > b.right || box.bottom < b.top || box.top > b.bottom)
- );
- if (overlaps) return;
- placedBoxes.push(box);
-
- const baseColor = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
- const pillClass = ev.isPast ? "map-date-pill past" : "map-date-pill";
- const styleAttr = ev.isPast ? "" : `style="--pill-border:${baseColor};"`;
-
- const labelIcon = L.divIcon({
- className: "map-date-label-wrap",
- html: `<span class="${pillClass}" ${styleAttr}>${labelText}</span>`,
- iconSize: [estWidth, estHeight],
- iconAnchor: [-9, estHeight / 2]
- });
-
- L.marker([ev.plotLat, ev.plotLng], {
- icon: labelIcon,
- interactive: false,
- keyboard: false,
- zIndexOffset: ev.isPast ? -150 : 150
- }).addTo(dateLabelLayer);
- });
- }
-
- window._redrawDateLabels = drawDateLabels;
- drawDateLabels();
-
- const feed = document.getElementById("eventFeed");
- feed.innerHTML = "";
-
- const all2027 = getAll2027Events();
- Object.entries(appData.artists).forEach(([name, meta]) => {
- const hasUpcoming2027 = all2027.some(e => e.artist === name && !isEventPast(e, todayISO));
- if ((!hasUpcoming2027 || meta.status === "tba") && (selectedArtists.size === 0 || selectedArtists.has(name))) {
- const tba = document.createElement("div");
- tba.className = "tba-card";
- tba.innerHTML = `<strong>${name} — Radar Active (TBA)</strong><p>${meta.note}</p>`;
- feed.appendChild(tba);
- }
- });
-
- function appendEventCard(ev) {
- const color = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
- const card = document.createElement("div");
- card.className = `event-card${ev.isPast ? " past" : ""}`;
- card.style.setProperty("--card-color", ev.isPast ? "#64748b" : color);
- card.innerHTML = `
- <div class="event-top">
- <span class="event-artist" style="color:${ev.isPast ? "#94a3b8" : color}">
- ${ev.artist}${ev.isPast ? `<span class="past-badge">Past</span>` : ""}
- </span>
- <span class="event-date">${ev.display_date}</span>
- </div>
- <div class="event-title">${ev.event_name}</div>
- <div class="event-loc">${ev.venue} — ${ev.city}, ${ev.country}</div>
- <div class="event-actions">
- <a class="cal-btn" href="${buildGoogleCalendarUrl(ev)}" target="_blank" rel="noopener noreferrer">+ Google Calendar ↗</a>
- <button type="button" class="cal-btn secondary" data-action="ics" title="Download .ics file for Apple Calendar or Outlook">.ics</button>
- </div>
- `;
- const icsBtn = card.querySelector('[data-action="ics"]');
- icsBtn.onclick = e => {
- e.stopPropagation();
- downloadEventICS(ev);
- const prev = icsBtn.textContent;
- icsBtn.textContent = "✓";
- setTimeout(() => { icsBtn.textContent = prev; }, 1500);
- };
- const gcalLink = card.querySelector('a.cal-btn');
- gcalLink.onclick = e => e.stopPropagation();
- card.onclick = () => {
- const m = markerIndex.get(ev.id);
- if (m) {
- map.setView(m.getLatLng(), 7, { animate: true });
- m.openPopup();
- document.getElementById("sidebar").classList.remove("open");
- }
- };
- feed.appendChild(card);
- }
-
- upcomingFiltered.forEach(appendEventCard);
-
- if (pastFiltered.length > 0) {
- const divider = document.createElement("div");
- divider.className = "feed-divider";
- divider.innerHTML = `<span>Completed 2027 Stops (${pastFiltered.length})</span>`;
- feed.appendChild(divider);
- // Show most recent completed shows first in the past section
- [...pastFiltered].reverse().forEach(appendEventCard);
- }
-
- if (fitBounds && latLngs.length > 0) {
- map.fitBounds(L.latLngBounds(latLngs), { padding: [50, 50], maxZoom: 6 });
- }
- }
-
- loadData();
- </script>
+  <header>
+    <div class="brand">
+      <div class="pulse-dot"></div>
+      <h1>Global Tour Radar 2026–2027</h1>
+      <span id="statusBadge" class="status-badge">Loading feed…</span>
+    </div>
+    <div class="top-controls">
+      <div class="crossover-bar" id="crossoverBar">
+        <span class="crossover-label">Crossovers:</span>
+      </div>
+      <input id="searchInput" class="search-box" type="text" placeholder="Search city, venue, artist…" />
+    </div>
+  </header>
+
+  <div class="main-wrap">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-section">
+        <div class="section-title">
+          <span id="artistHeader">Artists (12)</span>
+          <span id="visibleCount">0 shows</span>
+        </div>
+        <div class="artist-grid" id="artistGrid"></div>
+      </div>
+      <div class="sidebar-section">
+        <div class="section-title"><span>Timeframe</span></div>
+        <div class="time-pills" id="timePills">
+          <button class="time-pill active" data-range="all">All Dates</button>
+          <button class="time-pill" data-range="30d">Next 30 Days</button>
+          <button class="time-pill" data-range="q1">Jan–Mar 2027</button>
+          <button class="time-pill" data-range="spring">Apr–Jun 2027</button>
+          <button class="time-pill" data-range="summer">Jul+ 2027</button>
+        </div>
+        <div class="custom-dates">
+          <input type="date" id="startDate" class="date-input" aria-label="Start date" />
+          <span>to</span>
+          <input type="date" id="endDate" class="date-input" aria-label="End date" />
+          <button type="button" id="clearDatesBtn" class="clear-dates-btn" title="Reset dates">Reset</button>
+        </div>
+      </div>
+      <div class="feed" id="eventFeed"></div>
+    </aside>
+    <div id="map"></div>
+    <button class="mobile-toggle" id="mobileToggle">Toggle Tour List</button>
+  </div>
+
+  <script>
+    const EMBEDDED_DATA = {
+      "last_updated": "2026-12-14T16:05:00-08:00",
+      "artists": {
+        "RÜFÜS DU SOL": {"color": "#38BDF8", "status": "active", "note": "Pier 80 San Francisco headline show with Dixon & Jimi Jules"},
+        "Adriatique": {"color": "#A855F7", "status": "active", "note": "Global X series & festival dates across Americas and Europe"},
+        "Monolink": {"color": "#F59E0B", "status": "active", "note": "Live electronic dates; monitoring for 2027 tour expansion"},
+        "Bedouin": {"color": "#EC4899", "status": "active", "note": "Middle East NYE & South America festival appearances"},
+        "WhoMadeWho": {"color": "#10B981", "status": "active", "note": "Asia, North America, Europe & Australia tour run"},
+        "ODESZA": {"color": "#6366F1", "status": "tba", "note": "Not currently on tour; monitoring for 2027 announcements"},
+        "Franky Rizardo": {"color": "#F97316", "status": "active", "note": "UK, South America & Caribbean club/festival dates"},
+        "FISHER": {"color": "#EF4444", "status": "active", "note": "North America, Palm Tree Festivals & Tomorrowland Brasil"},
+        "Fred again..": {"color": "#14B8A6", "status": "tba", "note": "No scheduled dates after Dec 2026 run; monitoring for pop-ups"},
+        "Adam Ten": {"color": "#8B5CF6", "status": "active", "note": "South America NYE, Tulum, Rio, London & Coachella 2027"},
+        "PAWSA": {"color": "#FACC15", "status": "active", "note": "Egypt, Morocco, Dubai NYE & Australian summer dates"},
+        "Elderbrook": {"color": "#FB7185", "status": "active", "note": "Field Day Sydney, Snow Machine Japan & Heart on a Wire 2027 Tour"}
+      },
+      "events": [
+        {"id": "wmw-2026-12-18", "artist": "WhoMadeWho", "date": "2026-12-18", "display_date": "Dec 18–20, 2026", "city": "Phuket", "country": "Thailand", "venue": "Boat Avenue Lakefront", "event_name": "EDC Thailand", "lat": 7.9912, "lng": 98.3045, "crossover": ""},
+        {"id": "adm-2026-12-19", "artist": "Adam Ten", "date": "2026-12-19", "display_date": "Dec 19, 2026", "city": "Zürich", "country": "Switzerland", "venue": "Kaufleuten", "event_name": "Adam Ten at Kaufleuten", "lat": 47.3718, "lng": 8.5349, "crossover": ""},
+        {"id": "adr-2026-12-19", "artist": "Adriatique", "date": "2026-12-19", "display_date": "Dec 19, 2026", "city": "Marrakech", "country": "Morocco", "venue": "Zona", "event_name": "Adriatique at Zona", "lat": 31.6295, "lng": -7.9811, "crossover": ""},
+        {"id": "paw-2026-12-20", "artist": "PAWSA", "date": "2026-12-20", "display_date": "Dec 20, 2026", "city": "Marrakech", "country": "Morocco", "venue": "Marrakech Desert", "event_name": "PAWSA Morocco Special", "lat": 31.6295, "lng": -7.9811, "crossover": ""},
+        {"id": "adm-2026-12-26", "artist": "Adam Ten", "date": "2026-12-26", "display_date": "Dec 26, 2026", "city": "Punta del Este", "country": "Uruguay", "venue": "Medellín Polo Club", "event_name": "Adam Ten b2b Mita Gami", "lat": -34.8195, "lng": -54.7824, "crossover": ""},
+        {"id": "adr-2026-12-26", "artist": "Adriatique", "date": "2026-12-26", "display_date": "Dec 26, 2026", "city": "Beirut", "country": "Lebanon", "venue": "Forum de Beyrouth", "event_name": "X Beirut", "lat": 33.8986, "lng": 35.5244, "crossover": ""},
+        {"id": "adm-2026-12-27", "artist": "Adam Ten", "date": "2026-12-27", "display_date": "Dec 27, 2026", "city": "Balneário Camboriú", "country": "Brazil", "venue": "Surreal Park", "event_name": "Surreal 5 Years (b2b Mita Gami)", "lat": -27.0394, "lng": -48.6681, "crossover": ""},
+        {"id": "fsh-2026-12-27", "artist": "FISHER", "date": "2026-12-27", "display_date": "Dec 27, 2026", "city": "Washington, DC", "country": "USA", "venue": "Echostage", "event_name": "FISHER at Echostage", "lat": 38.9197, "lng": -76.9726, "crossover": ""},
+        {"id": "frk-2026-12-28", "artist": "Franky Rizardo", "date": "2026-12-28", "display_date": "Dec 28, 2026", "city": "Liverpool", "country": "UK", "venue": "Blackstone Street Warehouse", "event_name": "Circus Christmas Special", "lat": 53.4241, "lng": -2.9982, "crossover": ""},
+        {"id": "adr-2026-12-29", "artist": "Adriatique", "date": "2026-12-29", "display_date": "Dec 29, 2026", "city": "Gustavia", "country": "St. Barth", "venue": "La Guérite", "event_name": "La Guérite St. Barth", "lat": 17.8962, "lng": -62.8498, "crossover": ""},
+        {"id": "mon-2026-12-29", "artist": "Monolink", "date": "2026-12-29", "display_date": "Dec 29, 2026", "city": "Balneário Camboriú", "country": "Brazil", "venue": "Greenvalley", "event_name": "Greenvalley Summer", "lat": -27.0189, "lng": -48.6542, "crossover": ""},
+        {"id": "bed-2026-12-30", "artist": "Bedouin", "date": "2026-12-30", "display_date": "Dec 30, 2026 – Jan 1, 2027", "city": "El Gouna", "country": "Egypt", "venue": "El Gouna Red Sea", "event_name": "Recap Festival", "lat": 27.3942, "lng": 33.6782, "crossover": "Recap Festival"},
+        {"id": "paw-2026-12-30", "artist": "PAWSA", "date": "2026-12-30", "display_date": "Dec 30, 2026", "city": "El Gouna", "country": "Egypt", "venue": "El Gouna Red Sea", "event_name": "Recap Festival", "lat": 27.3942, "lng": 33.6782, "crossover": "Recap Festival"},
+        {"id": "adm-2026-12-31", "artist": "Adam Ten", "date": "2026-12-31", "display_date": "Dec 31, 2026", "city": "Córdoba", "country": "Argentina", "venue": "La Estación", "event_name": "NYE Córdoba", "lat": -31.3842, "lng": -64.4628, "crossover": ""},
+        {"id": "adr-2026-12-31", "artist": "Adriatique", "date": "2026-12-31", "display_date": "Dec 31, 2026", "city": "Miami Beach, FL", "country": "USA", "venue": "LIV Nightclub", "event_name": "NYE at LIV Miami Beach", "lat": 25.818, "lng": -80.1225, "crossover": ""},
+        {"id": "bed-2026-12-31", "artist": "Bedouin", "date": "2026-12-31", "display_date": "Dec 31, 2026", "city": "Dubai", "country": "UAE", "venue": "Be Beach DXB", "event_name": "NYE at Be Beach DXB", "lat": 25.0913, "lng": 55.1404, "crossover": ""},
+        {"id": "fsh-2026-12-31", "artist": "FISHER", "date": "2026-12-31", "display_date": "Dec 31, 2026", "city": "Miami, FL", "country": "USA", "venue": "Palm Tree Club", "event_name": "NYE at Palm Tree Club", "lat": 25.8479, "lng": -80.1456, "crossover": ""},
+        {"id": "paw-2026-12-31", "artist": "PAWSA", "date": "2026-12-31", "display_date": "Dec 31, 2026", "city": "Dubai", "country": "UAE", "venue": "Playa Pacha | FIVE LUXE JBR", "event_name": "NYE Dubai", "lat": 25.0772, "lng": 55.1328, "crossover": ""},
+        {"id": "eld-2027-01-01", "artist": "Elderbrook", "date": "2027-01-01", "display_date": "Jan 1, 2027", "city": "Sydney", "country": "Australia", "venue": "The Domain", "event_name": "Field Day Sydney 2027", "lat": -33.8688, "lng": 151.2153, "crossover": ""},
+        {"id": "fsh-2027-01-01", "artist": "FISHER", "date": "2027-01-01", "display_date": "Jan 1, 2027", "city": "Seattle, WA", "country": "USA", "venue": "WAMU Theater", "event_name": "New Year's Day Seattle", "lat": 47.5933, "lng": -122.3322, "crossover": ""},
+        {"id": "adm-2027-01-02", "artist": "Adam Ten", "date": "2027-01-02", "display_date": "Jan 2, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna / UX Arena", "event_name": "Amnesia 50 Years World Tour", "lat": 20.1754, "lng": -87.4988, "crossover": "Zamna Tulum"},
+        {"id": "adr-2027-01-03", "artist": "Adriatique", "date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "Punta del Este", "country": "Uruguay", "venue": "Fundación Pablo Atchugarry", "event_name": "Arcana Experience", "lat": -34.8631, "lng": -54.8286, "crossover": ""},
+        {"id": "frk-2027-01-03", "artist": "Franky Rizardo", "date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "Mar del Plata", "country": "Argentina", "venue": "Mute, Club de Mar", "event_name": "Mute Summer 2027", "lat": -38.0789, "lng": -57.5364, "crossover": ""},
+        {"id": "rds-2027-01-03", "artist": "RÜFÜS DU SOL", "date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "San Francisco, CA", "country": "USA", "venue": "Pier 80", "event_name": "RÜFÜS DU SOL (with Dixon & Jimi Jules)", "lat": 37.751, "lng": -122.3834, "crossover": ""},
+        {"id": "adr-2027-01-08", "artist": "Adriatique", "date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "X Forever at Zamna Tulum", "lat": 20.1754, "lng": -87.4988, "crossover": "Zamna Tulum"},
+        {"id": "bed-2027-01-08", "artist": "Bedouin", "date": "2027-01-08", "display_date": "Jan 8–10, 2027", "city": "Cartagena", "country": "Colombia", "venue": "La Boquilla Beach", "event_name": "Buena Vida Beach Festival", "lat": 10.4833, "lng": -75.4958, "crossover": ""},
+        {"id": "wmw-2027-01-08", "artist": "WhoMadeWho", "date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "X Tulum (with Adriatique)", "lat": 20.1754, "lng": -87.4988, "crossover": "Zamna Tulum"},
+        {"id": "fsh-2027-01-22", "artist": "FISHER", "date": "2027-01-22", "display_date": "Jan 22, 2027", "city": "Las Vegas, NV", "country": "USA", "venue": "OMNIA Nightclub", "event_name": "FISHER Las Vegas Residency", "lat": 36.1162, "lng": -115.1745, "crossover": ""},
+        {"id": "paw-2027-01-24", "artist": "PAWSA", "date": "2027-01-24", "display_date": "Jan 24, 2027", "city": "Melbourne", "country": "Australia", "venue": "Flemington Racecourse", "event_name": "Circoloco Melbourne", "lat": -37.7905, "lng": 144.9125, "crossover": ""},
+        {"id": "paw-2027-01-25", "artist": "PAWSA", "date": "2027-01-25", "display_date": "Jan 25, 2027", "city": "Sydney", "country": "Australia", "venue": "Hordern Pavilion", "event_name": "PAWSA Sydney", "lat": -33.8926, "lng": 151.2226, "crossover": ""},
+        {"id": "adm-2027-02-06", "artist": "Adam Ten", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA Carnaval 2027", "lat": -22.894, "lng": -43.1794, "crossover": "BOMA Carnaval Rio"},
+        {"id": "adr-2027-02-06", "artist": "Adriatique", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Balneário Camboriú", "country": "Brazil", "venue": "Greenvalley", "event_name": "Greenvalley Summer", "lat": -27.0189, "lng": -48.6542, "crossover": ""},
+        {"id": "fsh-2027-02-06", "artist": "FISHER", "date": "2027-02-06", "display_date": "Feb 6–7, 2027", "city": "West Palm Beach, FL", "country": "USA", "venue": "Flagler Drive Waterfront", "event_name": "Palm Tree Music Festival", "lat": 26.7136, "lng": -80.0505, "crossover": ""},
+        {"id": "wmw-2027-02-06", "artist": "WhoMadeWho", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Los Angeles, CA", "country": "USA", "venue": "Reframe Studios", "event_name": "WhoMadeWho Live", "lat": 34.0345, "lng": -118.2348, "crossover": ""},
+        {"id": "adr-2027-02-07", "artist": "Adriatique", "date": "2027-02-07", "display_date": "Feb 7, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA Carnaval 2027", "lat": -22.894, "lng": -43.1794, "crossover": "BOMA Carnaval Rio"},
+        {"id": "wmw-2027-02-07", "artist": "WhoMadeWho", "date": "2027-02-07", "display_date": "Feb 7, 2027", "city": "San Diego, CA", "country": "USA", "venue": "Beach House Grill", "event_name": "Mission Beach Sunset Set", "lat": 32.7712, "lng": -117.2528, "crossover": ""},
+        {"id": "frk-2027-02-12", "artist": "Franky Rizardo", "date": "2027-02-12", "display_date": "Feb 12, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA Carnaval 2027", "lat": -22.894, "lng": -43.1794, "crossover": "BOMA Carnaval Rio"},
+        {"id": "fsh-2027-02-19", "artist": "FISHER", "date": "2027-02-19", "display_date": "Feb 19–20, 2027", "city": "Aspen, CO", "country": "USA", "venue": "Rio Grande Park", "event_name": "Palm Tree Music Festival Aspen", "lat": 39.1925, "lng": -106.8175, "crossover": ""},
+        {"id": "wmw-2027-02-19", "artist": "WhoMadeWho", "date": "2027-02-19", "display_date": "Feb 19–21, 2027", "city": "Mexico City", "country": "Mexico", "venue": "Autódromo Hermanos Rodríguez", "event_name": "EDC Mexico 2027", "lat": 19.4042, "lng": -99.0907, "crossover": "EDC Mexico"},
+        {"id": "adr-2027-02-20", "artist": "Adriatique", "date": "2027-02-20", "display_date": "Feb 20, 2027", "city": "Austin, TX", "country": "USA", "venue": "The Concourse Project", "event_name": "Adriatique at Concourse Project", "lat": 30.2147, "lng": -97.6974, "crossover": ""},
+        {"id": "fsh-2027-02-20", "artist": "FISHER", "date": "2027-02-20", "display_date": "Feb 19–21, 2027", "city": "Mexico City", "country": "Mexico", "venue": "Autódromo Hermanos Rodríguez", "event_name": "EDC Mexico 2027", "lat": 19.4042, "lng": -99.0907, "crossover": "EDC Mexico"},
+        {"id": "wmw-2027-02-20", "artist": "WhoMadeWho", "date": "2027-02-20", "display_date": "Feb 20, 2027", "city": "Brooklyn, NY", "country": "USA", "venue": "Unveiled", "event_name": "WhoMadeWho at Unveiled", "lat": 40.7214, "lng": -73.9574, "crossover": ""},
+        {"id": "adr-2027-02-21", "artist": "Adriatique", "date": "2027-02-21", "display_date": "Feb 19–21, 2027", "city": "Mexico City", "country": "Mexico", "venue": "Autódromo Hermanos Rodríguez", "event_name": "EDC Mexico 2027", "lat": 19.4042, "lng": -99.0907, "crossover": "EDC Mexico"},
+        {"id": "eld-2027-03-02", "artist": "Elderbrook", "date": "2027-03-02", "display_date": "Mar 2–7, 2027", "city": "Hakuba", "country": "Japan", "venue": "Happo-One", "event_name": "Snow Machine Japan 2027", "lat": 36.7019, "lng": 137.8358, "crossover": ""},
+        {"id": "fsh-2027-03-05", "artist": "FISHER", "date": "2027-03-05", "display_date": "Mar 5–6, 2027", "city": "Phoenix, AZ", "country": "USA", "venue": "Steele Indian School Park", "event_name": "M3F Festival 2027", "lat": 33.4958, "lng": -112.0672, "crossover": ""},
+        {"id": "adm-2027-03-06", "artist": "Adam Ten", "date": "2027-03-06", "display_date": "Mar 6, 2027", "city": "London", "country": "UK", "venue": "Roundhouse", "event_name": "Adam Ten Open to Close", "lat": 51.5433, "lng": -0.1518, "crossover": ""},
+        {"id": "frk-2027-03-17", "artist": "Franky Rizardo", "date": "2027-03-17", "display_date": "Mar 17–21, 2027", "city": "Saint Martin", "country": "Caribbean", "venue": "Happy Bay Beach", "event_name": "SXM Festival 2027", "lat": 18.0864, "lng": -63.0764, "crossover": ""},
+        {"id": "eld-2027-03-18", "artist": "Elderbrook", "date": "2027-03-18", "display_date": "Mar 18, 2027", "city": "Ottawa, ON", "country": "Canada", "venue": "HISTORY Ottawa", "event_name": "Heart on a Wire Tour", "lat": 45.4254, "lng": -75.6919, "crossover": ""},
+        {"id": "eld-2027-03-19", "artist": "Elderbrook", "date": "2027-03-19", "display_date": "Mar 19–20, 2027", "city": "Montréal, QC", "country": "Canada", "venue": "MTELUS", "event_name": "Heart on a Wire Tour (2 Nights)", "lat": 45.5106, "lng": -73.5632, "crossover": ""},
+        {"id": "eld-2027-03-23", "artist": "Elderbrook", "date": "2027-03-23", "display_date": "Mar 23, 2027", "city": "South Burlington, VT", "country": "USA", "venue": "Higher Ground Ballroom", "event_name": "Heart on a Wire Tour", "lat": 44.4673, "lng": -73.1782, "crossover": ""},
+        {"id": "eld-2027-03-24", "artist": "Elderbrook", "date": "2027-03-24", "display_date": "Mar 24, 2027", "city": "Portland, ME", "country": "USA", "venue": "State Theatre", "event_name": "Heart on a Wire Tour", "lat": 43.6542, "lng": -70.2627, "crossover": ""},
+        {"id": "eld-2027-03-25", "artist": "Elderbrook", "date": "2027-03-25", "display_date": "Mar 25, 2027", "city": "Boston, MA", "country": "USA", "venue": "Roadrunner", "event_name": "Heart on a Wire Tour", "lat": 42.3568, "lng": -71.1436, "crossover": ""},
+        {"id": "eld-2027-03-26", "artist": "Elderbrook", "date": "2027-03-26", "display_date": "Mar 26, 2027", "city": "Philadelphia, PA", "country": "USA", "venue": "The Fillmore Philadelphia", "event_name": "Heart on a Wire Tour", "lat": 39.9657, "lng": -75.1347, "crossover": ""},
+        {"id": "eld-2027-03-27", "artist": "Elderbrook", "date": "2027-03-27", "display_date": "Mar 27, 2027", "city": "Washington, DC", "country": "USA", "venue": "BERHTA", "event_name": "Heart on a Wire Tour", "lat": 38.9072, "lng": -77.0369, "crossover": ""},
+        {"id": "eld-2027-03-30", "artist": "Elderbrook", "date": "2027-03-30", "display_date": "Mar 30, 2027", "city": "Indianapolis, IN", "country": "USA", "venue": "Old National Centre", "event_name": "Heart on a Wire Tour", "lat": 39.7745, "lng": -86.1536, "crossover": ""},
+        {"id": "eld-2027-03-31", "artist": "Elderbrook", "date": "2027-03-31", "display_date": "Mar 31, 2027", "city": "Fayetteville, AR", "country": "USA", "venue": "Ozark Music Hall", "event_name": "Heart on a Wire Tour", "lat": 36.0626, "lng": -94.1574, "crossover": ""},
+        {"id": "eld-2027-04-01", "artist": "Elderbrook", "date": "2027-04-01", "display_date": "Apr 1, 2027", "city": "Kansas City, MO", "country": "USA", "venue": "The Truman", "event_name": "Heart on a Wire Tour", "lat": 39.0942, "lng": -94.5739, "crossover": ""},
+        {"id": "adr-2027-04-02", "artist": "Adriatique", "date": "2027-04-02", "display_date": "Apr 2–3, 2027", "city": "St. Moritz", "country": "Switzerland", "venue": "Salastrains", "event_name": "SunIce Festival St. Moritz", "lat": 46.5015, "lng": 9.8266, "crossover": ""},
+        {"id": "eld-2027-04-03", "artist": "Elderbrook", "date": "2027-04-03", "display_date": "Apr 3, 2027", "city": "Morrison, CO", "country": "USA", "venue": "Red Rocks Amphitheatre", "event_name": "Heart on a Wire Tour", "lat": 39.6654, "lng": -105.2057, "crossover": ""},
+        {"id": "wmw-2027-04-03", "artist": "WhoMadeWho", "date": "2027-04-03", "display_date": "Apr 3, 2027", "city": "Mannheim", "country": "Germany", "venue": "Maimarkthalle", "event_name": "Time Warp Germany", "lat": 49.4697, "lng": 8.5194, "crossover": ""},
+        {"id": "adm-2027-04-09", "artist": "Adam Ten", "date": "2027-04-09", "display_date": "Apr 9–11 & 16–18, 2027", "city": "Indio, CA", "country": "USA", "venue": "Empire Polo Club", "event_name": "Coachella 2027 (Weekends 1 & 2)", "lat": 33.6803, "lng": -116.2372, "crossover": "Coachella"},
+        {"id": "adr-2027-04-09", "artist": "Adriatique", "date": "2027-04-09", "display_date": "Apr 9, 2027", "city": "Kuusamo", "country": "Finland", "venue": "Ruka Ski Resort", "event_name": "X Games Ruka", "lat": 66.1653, "lng": 29.1467, "crossover": ""},
+        {"id": "wmw-2027-04-09", "artist": "WhoMadeWho", "date": "2027-04-09", "display_date": "Apr 9, 2027", "city": "Sydney", "country": "Australia", "venue": "The Roundhouse UNSW", "event_name": "WhoMadeWho Australia Tour", "lat": -33.9173, "lng": 151.2266, "crossover": ""},
+        {"id": "wmw-2027-04-10", "artist": "WhoMadeWho", "date": "2027-04-10", "display_date": "Apr 10, 2027", "city": "Melbourne", "country": "Australia", "venue": "Northcote Theatre", "event_name": "WhoMadeWho Australia Tour", "lat": -37.7689, "lng": 144.9994, "crossover": ""},
+        {"id": "adr-2027-04-17", "artist": "Adriatique", "date": "2027-04-17", "display_date": "Apr 17, 2027", "city": "Madrid", "country": "Spain", "venue": "IFEMA Madrid", "event_name": "X Madrid", "lat": 40.4658, "lng": -3.6163, "crossover": ""},
+        {"id": "fsh-2027-04-30", "artist": "FISHER", "date": "2027-04-30", "display_date": "Apr 30 – May 2, 2027", "city": "Itu (São Paulo)", "country": "Brazil", "venue": "Parque Maeda", "event_name": "Tomorrowland Brasil 2027", "lat": -23.3564, "lng": -47.3408, "crossover": ""},
+        {"id": "adr-2027-05-29", "artist": "Adriatique", "date": "2027-05-29", "display_date": "May 29, 2027", "city": "Chicago, IL", "country": "USA", "venue": "Navy Pier", "event_name": "Navy Pier Open Air", "lat": 41.8917, "lng": -87.6043, "crossover": ""},
+        {"id": "eld-2027-06-11", "artist": "Elderbrook", "date": "2027-06-11", "display_date": "Jun 11–13, 2027", "city": "Wicklow", "country": "Ireland", "venue": "Glendalough Estate", "event_name": "Beyond the Pale Festival 2027", "lat": 53.012, "lng": -6.3298, "crossover": ""},
+        {"id": "adr-2027-06-12", "artist": "Adriatique", "date": "2027-06-12", "display_date": "Jun 11–12, 2027", "city": "Toronto, ON", "country": "Canada", "venue": "Port Lands", "event_name": "X Forever: Toronto", "lat": 43.6426, "lng": -79.3422, "crossover": ""},
+        {"id": "adr-2027-06-17", "artist": "Adriatique", "date": "2027-06-17", "display_date": "Jun 17, 2027", "city": "Barcelona", "country": "Spain", "venue": "Parc del Fòrum", "event_name": "Adriatique at Off-Sónar", "lat": 41.4106, "lng": 2.2219, "crossover": ""},
+        {"id": "adr-2027-06-19", "artist": "Adriatique", "date": "2027-06-19", "display_date": "Jun 19, 2027", "city": "London", "country": "UK", "venue": "Fulham Palace", "event_name": "Adriatique All Day Long", "lat": 51.4694, "lng": -0.2147, "crossover": ""},
+        {"id": "fsh-2027-07-11", "artist": "FISHER", "date": "2027-07-11", "display_date": "Jul 11, 2027", "city": "Calgary, AB", "country": "Canada", "venue": "Badlands Tent", "event_name": "Badlands Music Festival", "lat": 51.0453, "lng": -114.0631, "crossover": ""},
+        {"id": "fsh-2027-08-07", "artist": "FISHER", "date": "2027-08-07", "display_date": "Aug 7–8, 2027", "city": "Montréal, QC", "country": "Canada", "venue": "Parc Jean-Drapeau", "event_name": "ÎLESONIQ 2027", "lat": 45.5117, "lng": -73.5335, "crossover": ""}
+      ]
+    };
+
+    let appData = EMBEDDED_DATA;
+    let selectedArtist = "ALL";
+    let selectedRange = "all";
+    let selectedCrossover = "";
+    let searchQuery = "";
+    let customStart = "";
+    let customEnd = "";
+
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    const map = L.map("map", { zoomControl: false, worldCopyJump: true }).setView([22, -15], 2.3);
+    L.control.zoom({ position: "topright" }).addTo(map);
+
+    const esriBase = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+      { attribution: "Tiles &copy; Esri", maxZoom: 16 }
+    ).addTo(map);
+
+    const esriLabels = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}",
+      { attribution: "", maxZoom: 16 }
+    ).addTo(map);
+
+    let fallbackUsed = false;
+    esriBase.on("tileerror", () => {
+      if (fallbackUsed) return;
+      fallbackUsed = true;
+      map.removeLayer(esriBase);
+      map.removeLayer(esriLabels);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        className: "osm-dark",
+        maxZoom: 18
+      }).addTo(map);
+    });
+
+    const markerLayer = L.layerGroup().addTo(map);
+    const routeLayer = L.layerGroup().addTo(map);
+    const markerIndex = new Map();
+
+    function buildGoogleCalendarUrl(ev) {
+      const compactDate = ev.date.replace(/-/g, "");
+      const nextDayDate = new Date(ev.date + "T00:00:00Z");
+      nextDayDate.setUTCDate(nextDayDate.getUTCDate() + 1);
+      const nextCompact = nextDayDate.toISOString().slice(0, 10).replace(/-/g, "");
+      const text = encodeURIComponent(`${ev.artist} — ${ev.event_name}`);
+      const location = encodeURIComponent(`${ev.venue}, ${ev.city}, ${ev.country}`);
+      const details = encodeURIComponent(`${ev.artist} live at ${ev.venue} (${ev.display_date})`);
+      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${compactDate}/${nextCompact}&location=${location}&details=${details}`;
+    }
+
+    async function loadData() {
+      const badge = document.getElementById("statusBadge");
+      try {
+        const res = await fetch(`./events.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (json && Array.isArray(json.events)) {
+          appData = json;
+          const dt = json.last_updated ? new Date(json.last_updated).toLocaleDateString() : "Live";
+          badge.textContent = `Live events.json • Updated ${dt}`;
+        }
+      } catch (err) {
+        badge.textContent = `Embedded Snapshot (${appData.events.length} shows)`;
+      }
+      initUI();
+      render();
+    }
+
+    function initUI() {
+      const crossoverBar = document.getElementById("crossoverBar");
+      const crossovers = [...new Set(appData.events.map(e => e.crossover).filter(Boolean))];
+      crossovers.forEach(cx => {
+        const btn = document.createElement("button");
+        btn.className = "chip";
+        btn.textContent = cx;
+        btn.onclick = () => {
+          selectedCrossover = selectedCrossover === cx ? "" : cx;
+          selectedArtist = "ALL";
+          document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.textContent === selectedCrossover));
+          updateArtistButtons();
+          render(true);
+        };
+        crossoverBar.appendChild(btn);
+      });
+
+      const artistKeys = Object.keys(appData.artists);
+      document.getElementById("artistHeader").textContent = `Artists (${artistKeys.length})`;
+
+      const grid = document.getElementById("artistGrid");
+      grid.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.className = "artist-pill active";
+      allBtn.dataset.artist = "ALL";
+      allBtn.innerHTML = `<span class="dot" style="background:#38bdf8"></span><span>All</span><span class="count-tag">${appData.events.length}</span>`;
+      allBtn.onclick = () => {
+        selectedArtist = "ALL";
+        selectedCrossover = "";
+        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        updateArtistButtons();
+        render(true);
+      };
+      grid.appendChild(allBtn);
+
+      Object.entries(appData.artists).forEach(([name, meta]) => {
+        const count = appData.events.filter(e => e.artist === name).length;
+        const btn = document.createElement("button");
+        btn.className = "artist-pill";
+        btn.dataset.artist = name;
+        btn.style.setProperty("--pill-color", meta.color);
+        const tag = meta.status === "tba" ? "TBA" : count;
+        btn.innerHTML = `<span class="dot" style="background:${meta.color}"></span><span>${name}</span><span class="count-tag">${tag}</span>`;
+        btn.onclick = () => {
+          selectedArtist = selectedArtist === name ? "ALL" : name;
+          selectedCrossover = "";
+          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          updateArtistButtons();
+          render(true);
+        };
+        grid.appendChild(btn);
+      });
+
+      const startInput = document.getElementById("startDate");
+      const endInput = document.getElementById("endDate");
+
+      document.querySelectorAll(".time-pill").forEach(btn => {
+        btn.onclick = () => {
+          selectedRange = btn.dataset.range;
+          customStart = "";
+          customEnd = "";
+          startInput.value = "";
+          endInput.value = "";
+          document.querySelectorAll(".time-pill").forEach(b => b.classList.toggle("active", b === btn));
+          render(true);
+        };
+      });
+
+      startInput.addEventListener("change", e => {
+        customStart = e.target.value;
+        if (customStart || customEnd) {
+          selectedRange = "custom";
+          document.querySelectorAll(".time-pill").forEach(b => b.classList.remove("active"));
+        }
+        render(true);
+      });
+
+      endInput.addEventListener("change", e => {
+        customEnd = e.target.value;
+        if (customStart || customEnd) {
+          selectedRange = "custom";
+          document.querySelectorAll(".time-pill").forEach(b => b.classList.remove("active"));
+        }
+        render(true);
+      });
+
+      document.getElementById("clearDatesBtn").onclick = () => {
+        customStart = "";
+        customEnd = "";
+        startInput.value = "";
+        endInput.value = "";
+        selectedRange = "all";
+        document.querySelectorAll(".time-pill").forEach(b => b.classList.toggle("active", b.dataset.range === "all"));
+        render(true);
+      };
+
+      document.getElementById("searchInput").addEventListener("input", e => {
+        searchQuery = e.target.value.trim().toLowerCase();
+        render(false);
+      });
+
+      document.getElementById("mobileToggle").onclick = () => {
+        document.getElementById("sidebar").classList.toggle("open");
+      };
+    }
+
+    function updateArtistButtons() {
+      document.querySelectorAll(".artist-pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.artist === selectedArtist);
+      });
+    }
+
+    function filterEvents() {
+      const baseDate = new Date(todayIso + "T00:00:00");
+      return appData.events.filter(ev => {
+        if (selectedArtist !== "ALL" && ev.artist !== selectedArtist) return false;
+        if (selectedCrossover && ev.crossover !== selectedCrossover) return false;
+        if (searchQuery) {
+          const hay = `${ev.artist} ${ev.city} ${ev.country} ${ev.venue} ${ev.event_name} ${ev.crossover || ""}`.toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        if (customStart && ev.date < customStart) return false;
+        if (customEnd && ev.date > customEnd) return false;
+        if (selectedRange !== "all" && selectedRange !== "custom") {
+          const d = new Date(ev.date + "T00:00:00");
+          if (selectedRange === "30d") {
+            const diff = (d - baseDate) / (1000 * 60 * 60 * 24);
+            if (diff < 0 || diff > 35) return false;
+          } else if (selectedRange === "q1") {
+            if (ev.date < "2027-01-01" || ev.date > "2027-03-31") return false;
+          } else if (selectedRange === "spring") {
+            if (ev.date < "2027-04-01" || ev.date > "2027-06-30") return false;
+          } else if (selectedRange === "summer") {
+            if (ev.date < "2027-07-01") return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function spiderfyCoords(events) {
+      const groups = new Map();
+      events.forEach(ev => {
+        const key = `${ev.lat.toFixed(3)},${ev.lng.toFixed(3)}`;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(ev);
+      });
+      const result = [];
+      groups.forEach(list => {
+        if (list.length === 1) {
+          result.push({ ...list[0], plotLat: list[0].lat, plotLng: list[0].lng });
+        } else {
+          const radius = 0.035;
+          list.forEach((ev, idx) => {
+            const angle = (2 * Math.PI * idx) / list.length;
+            result.push({
+              ...ev,
+              plotLat: ev.lat + radius * Math.cos(angle),
+              plotLng: ev.lng + radius * Math.sin(angle)
+            });
+          });
+        }
+      });
+      return result;
+    }
+
+    function render(fitBounds = false) {
+      markerLayer.clearLayers();
+      routeLayer.clearLayers();
+      markerIndex.clear();
+
+      const filtered = filterEvents();
+      document.getElementById("visibleCount").textContent = `${filtered.length} show${filtered.length === 1 ? "" : "s"}`;
+
+      const plotted = spiderfyCoords(filtered);
+      const latLngs = [];
+
+      plotted.forEach(ev => {
+        const isPast = ev.date < todayIso;
+        const color = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
+        const icon = L.divIcon({
+          className: "custom-pin",
+          html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};opacity:${isPast ? 0.45 : 1};border:2px solid #080c14;box-shadow:0 0 12px ${color};"></div>`,
+          iconSize: [14, 14],
+          iconAnchor: [7, 7]
+        });
+
+        const marker = L.marker([ev.plotLat, ev.plotLng], { icon }).addTo(markerLayer);
+        marker.bindPopup(`
+          <div style="color:${color};font-weight:700;font-size:13px;">${ev.artist}</div>
+          <div style="font-weight:600;margin:2px 0;">${ev.event_name}</div>
+          <div>${ev.display_date}${isPast ? ' <span style="color:#94a3b8;font-size:11px;">(Past)</span>' : ''}</div>
+          <div style="color:#94a3b8;">${ev.venue} • ${ev.city}, ${ev.country}</div>
+          ${ev.crossover ? `<div style="margin-top:4px;color:#38bdf8;font-size:11px;">★ ${ev.crossover}</div>` : ""}
+          <div style="margin-top:6px;"><a href="${buildGoogleCalendarUrl(ev)}" target="_blank" rel="noopener noreferrer" style="color:#7dd3fc;text-decoration:none;font-size:11px;">+ Add to Google Calendar</a></div>
+        `);
+        markerIndex.set(ev.id, marker);
+        latLngs.push([ev.plotLat, ev.plotLng]);
+      });
+
+      if (selectedArtist !== "ALL" && plotted.length > 1) {
+        const sorted = [...plotted].sort((a, b) => a.date.localeCompare(b.date));
+        const color = (appData.artists[selectedArtist] && appData.artists[selectedArtist].color) || "#38bdf8";
+        const pathCoords = sorted.map(e => [e.plotLat, e.plotLng]);
+        L.polyline(pathCoords, {
+          color,
+          weight: 2,
+          opacity: 0.75,
+          dashArray: "6, 6"
+        }).addTo(routeLayer);
+      }
+
+      const feed = document.getElementById("eventFeed");
+      feed.innerHTML = "";
+
+      Object.entries(appData.artists).forEach(([name, meta]) => {
+        if (meta.status === "tba" && (selectedArtist === "ALL" || selectedArtist === name)) {
+          const tba = document.createElement("div");
+          tba.className = "tba-card";
+          tba.innerHTML = `<strong>${name} — Radar Active (TBA)</strong><p>${meta.note}</p>`;
+          feed.appendChild(tba);
+        }
+      });
+
+      filtered.forEach(ev => {
+        const isPast = ev.date < todayIso;
+        const color = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
+        const card = document.createElement("div");
+        card.className = "event-card" + (isPast ? " past-event" : "");
+        card.style.setProperty("--card-color", color);
+        card.innerHTML = `
+          <div class="event-top">
+            <span class="event-artist" style="color:${color}">${ev.artist}</span>
+            <span class="event-date">${ev.display_date}${isPast ? '<span class="past-pill">Past</span>' : ''}</span>
+          </div>
+          <div class="event-title">${ev.event_name}</div>
+          <div class="event-loc">${ev.venue} — ${ev.city}, ${ev.country}</div>
+          <div class="event-actions">
+            ${ev.crossover ? `<span class="cx-tag">★ ${ev.crossover}</span>` : '<span></span>'}
+            <a class="cal-link" href="${buildGoogleCalendarUrl(ev)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">+ Google Calendar</a>
+          </div>
+        `;
+        card.onclick = () => {
+          const m = markerIndex.get(ev.id);
+          if (m) {
+            map.setView(m.getLatLng(), 7, { animate: true });
+            m.openPopup();
+            document.getElementById("sidebar").classList.remove("open");
+          }
+        };
+        feed.appendChild(card);
+      });
+
+      if (fitBounds && latLngs.length > 0) {
+        map.fitBounds(L.latLngBounds(latLngs), { padding: [50, 50], maxZoom: 6 });
+      }
+    }
+
+    loadData();
+  </script>
 </body>
 </html>
