@@ -217,6 +217,55 @@
  border-color: #38bdf8;
  color: #fff;
  }
+ .dates-toggle {
+ display: inline-flex;
+ align-items: center;
+ gap: 5px;
+ background: rgba(255,255,255,0.04);
+ border: 1px solid var(--border);
+ color: var(--muted);
+ font-size: 10px;
+ font-weight: 600;
+ text-transform: none;
+ letter-spacing: 0.2px;
+ padding: 2px 8px;
+ border-radius: 999px;
+ cursor: pointer;
+ transition: all 0.15s ease;
+ }
+ .dates-toggle:hover:not(:disabled) {
+ background: rgba(255,255,255,0.1);
+ color: #fff;
+ }
+ .dates-toggle.active {
+ background: rgba(56, 189, 248, 0.22);
+ border-color: #38bdf8;
+ color: #fff;
+ box-shadow: 0 0 8px rgba(56, 189, 248, 0.25);
+ }
+ .dates-toggle:disabled {
+ opacity: 0.4;
+ cursor: not-allowed;
+ }
+ .map-date-pill {
+ display: inline-block;
+ background: rgba(8, 12, 20, 0.9);
+ border: 1px solid var(--pill-border, rgba(56, 189, 248, 0.65));
+ color: #f8fafc;
+ font-size: 10px;
+ font-weight: 600;
+ line-height: 1.2;
+ padding: 2px 5px;
+ border-radius: 5px;
+ white-space: nowrap;
+ box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+ pointer-events: none;
+ }
+ .map-date-pill.past {
+ border-color: rgba(100, 116, 139, 0.55);
+ color: #94a3b8;
+ opacity: 0.75;
+ }
  .feed {
  flex: 1;
  overflow-y: auto;
@@ -398,7 +447,10 @@
  <div class="artist-grid" id="artistGrid"></div>
  </div>
  <div class="sidebar-section">
- <div class="section-title"><span>Timeframe</span></div>
+ <div class="section-title">
+ <span>Timeframe</span>
+ <button id="toggleDatesBtn" class="dates-toggle" type="button" disabled title="Select one or more artists to toggle map date labels">Show Dates</button>
+ </div>
  <div class="time-pills" id="timePills">
  <button class="time-pill active" data-range="all">All Dates</button>
  <button class="time-pill" data-range="30d">Next 30 Days</button>
@@ -418,6 +470,7 @@
 
  let appData = EMBEDDED_DATA;
  let selectedArtists = new Set();
+ let showMapDates = false;
  let selectedRange = "all";
  let selectedCrossover = "";
  let searchQuery = "";
@@ -467,6 +520,14 @@
 
  syncMinZoom();
  window.addEventListener("resize", syncMinZoom);
+ map.on("zoomend", () => {
+ if (typeof window._redrawTourRoutes === "function") {
+ window._redrawTourRoutes();
+ }
+ if (typeof window._redrawDateLabels === "function") {
+ window._redrawDateLabels();
+ }
+ });
 
 
  function getTodayISO() {
@@ -667,6 +728,7 @@
 
  const markerLayer = L.layerGroup().addTo(map);
  const routeLayer = L.layerGroup().addTo(map);
+ const dateLabelLayer = L.layerGroup().addTo(map);
  const markerIndex = new Map();
 
  async function loadData() {
@@ -774,6 +836,18 @@
  render(false);
  });
 
+ const toggleDatesBtn = document.getElementById("toggleDatesBtn");
+ if (toggleDatesBtn) {
+ toggleDatesBtn.onclick = () => {
+ if (selectedArtists.size === 0) return;
+ showMapDates = !showMapDates;
+ updateDateToggleButton();
+ if (typeof window._redrawDateLabels === "function") {
+ window._redrawDateLabels();
+ }
+ };
+ }
+
  document.getElementById("mobileToggle").onclick = () => {
  document.getElementById("sidebar").classList.toggle("open");
  };
@@ -800,6 +874,35 @@
  if (clearBtn) {
  clearBtn.style.display = isAll ? "none" : "inline";
  }
+ updateDateToggleButton();
+ }
+
+ function updateDateToggleButton() {
+ const btn = document.getElementById("toggleDatesBtn");
+ if (!btn) return;
+ const hasArtists = selectedArtists.size > 0;
+ btn.disabled = !hasArtists;
+ btn.classList.toggle("active", hasArtists && showMapDates);
+ btn.textContent = hasArtists && showMapDates ? "Dates: On" : "Show Dates";
+ btn.title = hasArtists
+ ? "Toggle compact date labels next to selected artist pins"
+ : "Select one or more artists to toggle map date labels";
+ }
+
+ function formatShortMapDate(ev) {
+ if (ev.display_date) {
+ const noYear = ev.display_date.replace(/,\s*20\d{2}$/, "").trim();
+ const ampIdx = noYear.indexOf("&");
+ return ampIdx > 0 ? noYear.slice(0, ampIdx).trim() : noYear;
+ }
+ if (ev.date) {
+ const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+ const parts = ev.date.split("-");
+ if (parts.length === 3) {
+ return `${months[Number(parts[1]) - 1]} ${Number(parts[2])}`;
+ }
+ }
+ return "";
  }
 
  function filterEvents() {
@@ -867,6 +970,7 @@
  function render(fitBounds = false) {
  markerLayer.clearLayers();
  routeLayer.clearLayers();
+ dateLabelLayer.clearLayers();
  markerIndex.clear();
 
  const todayISO = getTodayISO();
@@ -928,7 +1032,40 @@
  latLngs.push([ev.plotLat, ev.plotLng]);
  });
 
- if (selectedArtists.size > 0) {
+ function addRouteArrow(fromLatLng, toLatLng, color, opacity, size) {
+ const p1 = map.latLngToLayerPoint(fromLatLng);
+ const p2 = map.latLngToLayerPoint(toLatLng);
+ const dx = p2.x - p1.x;
+ const dy = p2.y - p1.y;
+ const pixelDist = Math.hypot(dx, dy);
+ // Skip arrow if markers are practically overlapping at current zoom
+ if (pixelDist < 22) return;
+
+ // Place arrow at 55% along the segment in screen space so Mercator distortion doesn't skew the angle
+ const midPoint = L.point(p1.x + dx * 0.55, p1.y + dy * 0.55);
+ const midLatLng = map.layerPointToLatLng(midPoint);
+ const angleDeg = (Math.atan2(dy, dx) * 180) / Math.PI;
+
+ const arrowIcon = L.divIcon({
+ className: "route-arrow",
+ html: `<svg width="${size}" height="${size}" viewBox="0 0 16 16" style="display:block;transform:rotate(${angleDeg}deg);opacity:${opacity};filter:drop-shadow(0 0 3px rgba(8,12,20,0.95));"><path d="M2 2.5 L14 8 L2 13.5 L5.2 8 Z" fill="${color}"/></svg>`,
+ iconSize: [size, size],
+ iconAnchor: [size / 2, size / 2]
+ });
+
+ L.marker(midLatLng, {
+ icon: arrowIcon,
+ interactive: false,
+ keyboard: false,
+ zIndexOffset: -50
+ }).addTo(routeLayer);
+ }
+
+ function drawSelectedRoutes() {
+ routeLayer.clearLayers();
+ if (selectedArtists.size === 0) return;
+
+ const plottedById = new Map(plotted.map(e => [e.id, e]));
  selectedArtists.forEach(artistName => {
  const artistEvents = plotted
  .filter(e => e.artist === artistName)
@@ -940,19 +1077,86 @@
  const toEv = artistEvents[i + 1];
  // Segment between two past stops is gray; transition leg to an upcoming stop stays active artist color
  const isCompletedLeg = fromEv.isPast && toEv.isPast;
- L.polyline(
- [[fromEv.plotLat, fromEv.plotLng], [toEv.plotLat, toEv.plotLng]],
- {
- color: isCompletedLeg ? "#64748b" : activeColor,
+ const legColor = isCompletedLeg ? "#64748b" : activeColor;
+ const legOpacity = isCompletedLeg ? 0.45 : 0.85;
+ const fromCoords = [fromEv.plotLat, fromEv.plotLng];
+ const toCoords = [toEv.plotLat, toEv.plotLng];
+
+ L.polyline([fromCoords, toCoords], {
+ color: legColor,
  weight: isCompletedLeg ? 1.5 : 2,
- opacity: isCompletedLeg ? 0.42 : 0.78,
+ opacity: legOpacity,
  dashArray: "6, 6"
- }
- ).addTo(routeLayer);
+ }).addTo(routeLayer);
+
+ addRouteArrow(
+ fromCoords,
+ toCoords,
+ legColor,
+ isCompletedLeg ? 0.55 : 0.92,
+ isCompletedLeg ? 11 : 14
+ );
  }
  }
  });
  }
+
+ window._redrawTourRoutes = drawSelectedRoutes;
+ drawSelectedRoutes();
+
+ function drawDateLabels() {
+ dateLabelLayer.clearLayers();
+ if (!showMapDates || selectedArtists.size === 0) return;
+
+ // Prioritize upcoming dates first, then chronological order for clean label placement
+ const ordered = [...plotted].sort((a, b) => {
+ if (a.isPast !== b.isPast) return a.isPast ? 1 : -1;
+ return a.date.localeCompare(b.date);
+ });
+
+ const placedBoxes = [];
+ ordered.forEach(ev => {
+ const labelText = formatShortMapDate(ev);
+ if (!labelText) return;
+
+ const pt = map.latLngToLayerPoint([ev.plotLat, ev.plotLng]);
+ const estWidth = Math.max(42, labelText.length * 6.2 + 12);
+ const estHeight = 18;
+ const box = {
+ left: pt.x + 9,
+ right: pt.x + 9 + estWidth,
+ top: pt.y - estHeight / 2,
+ bottom: pt.y + estHeight / 2
+ };
+
+ const overlaps = placedBoxes.some(b =>
+ !(box.right < b.left || box.left > b.right || box.bottom < b.top || box.top > b.bottom)
+ );
+ if (overlaps) return;
+ placedBoxes.push(box);
+
+ const baseColor = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
+ const pillClass = ev.isPast ? "map-date-pill past" : "map-date-pill";
+ const styleAttr = ev.isPast ? "" : `style="--pill-border:${baseColor};"`;
+
+ const labelIcon = L.divIcon({
+ className: "map-date-label-wrap",
+ html: `<span class="${pillClass}" ${styleAttr}>${labelText}</span>`,
+ iconSize: [estWidth, estHeight],
+ iconAnchor: [-9, estHeight / 2]
+ });
+
+ L.marker([ev.plotLat, ev.plotLng], {
+ icon: labelIcon,
+ interactive: false,
+ keyboard: false,
+ zIndexOffset: ev.isPast ? -150 : 150
+ }).addTo(dateLabelLayer);
+ });
+ }
+
+ window._redrawDateLabels = drawDateLabels;
+ drawDateLabels();
 
  const feed = document.getElementById("eventFeed");
  feed.innerHTML = "";
