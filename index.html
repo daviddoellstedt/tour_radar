@@ -217,6 +217,11 @@
  border-color: #38bdf8;
  color: #fff;
  }
+ .map-toggles {
+ display: inline-flex;
+ align-items: center;
+ gap: 6px;
+ }
  .dates-toggle {
  display: inline-flex;
  align-items: center;
@@ -449,7 +454,10 @@
  <div class="sidebar-section">
  <div class="section-title">
  <span>Timeframe</span>
+ <div class="map-toggles">
+ <button id="toggleLinesBtn" class="dates-toggle" type="button" disabled title="Select one or more artists to toggle tour route lines">Show Lines</button>
  <button id="toggleDatesBtn" class="dates-toggle" type="button" disabled title="Select one or more artists to toggle map date labels">Show Dates</button>
+ </div>
  </div>
  <div class="time-pills" id="timePills">
  <button class="time-pill active" data-range="all">All Dates</button>
@@ -470,6 +478,7 @@
 
  let appData = EMBEDDED_DATA;
  let selectedArtists = new Set();
+ let showRouteLines = true;
  let showMapDates = false;
  let selectedRange = "all";
  let selectedCrossover = "";
@@ -836,6 +845,18 @@
  render(false);
  });
 
+ const toggleLinesBtn = document.getElementById("toggleLinesBtn");
+ if (toggleLinesBtn) {
+ toggleLinesBtn.onclick = () => {
+ if (selectedArtists.size === 0) return;
+ showRouteLines = !showRouteLines;
+ updateLineToggleButton();
+ if (typeof window._redrawTourRoutes === "function") {
+ window._redrawTourRoutes();
+ }
+ };
+ }
+
  const toggleDatesBtn = document.getElementById("toggleDatesBtn");
  if (toggleDatesBtn) {
  toggleDatesBtn.onclick = () => {
@@ -874,7 +895,20 @@
  if (clearBtn) {
  clearBtn.style.display = isAll ? "none" : "inline";
  }
+ updateLineToggleButton();
  updateDateToggleButton();
+ }
+
+ function updateLineToggleButton() {
+ const btn = document.getElementById("toggleLinesBtn");
+ if (!btn) return;
+ const hasArtists = selectedArtists.size > 0;
+ btn.disabled = !hasArtists;
+ btn.classList.toggle("active", hasArtists && showRouteLines);
+ btn.textContent = hasArtists && showRouteLines ? "Lines: On" : "Show Lines";
+ btn.title = hasArtists
+ ? "Toggle tour route lines and directional arrows for selected artists"
+ : "Select one or more artists to toggle tour route lines";
  }
 
  function updateDateToggleButton() {
@@ -1063,7 +1097,7 @@
 
  function drawSelectedRoutes() {
  routeLayer.clearLayers();
- if (selectedArtists.size === 0) return;
+ if (!showRouteLines || selectedArtists.size === 0) return;
 
  const plottedById = new Map(plotted.map(e => [e.id, e]));
  selectedArtists.forEach(artistName => {
