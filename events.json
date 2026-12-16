@@ -1,6 +1,6 @@
 {
-  "last_checked": "2026-12-15T20:35:37Z",
-  "last_updated": "2026-12-15T20:35:37Z",
+  "last_checked": "2026-12-16T00:18:26Z",
+  "last_updated": "2026-12-16T00:18:26Z",
   "artists": {
     "RÜFÜS DU SOL": {
       "color": "#38BDF8",
@@ -10,7 +10,7 @@
     "Adriatique": {
       "color": "#A855F7",
       "status": "active",
-      "note": "Adriatique is actively touring throughout 2027 with a mix of international club shows, headline events, and festival appearances across North America, South America, and Europe."
+      "note": "Adriatique is actively touring throughout 2027 with a robust schedule of international club shows, headline events, and major festival appearances across North America, South America, and Europe."
     },
     "Monolink": {
       "color": "#F59E0B",
@@ -20,42 +20,37 @@
     "Bedouin": {
       "color": "#EC4899",
       "status": "active",
-      "note": "Bedouin is actively performing at global electronic events and festivals in 2027, with confirmed appearances at Buena Vida Beach Festival in Colombia and Caprices Festival in Switzerland."
+      "note": "Bedouin is actively performing at global electronic events in 2027, with confirmed appearances at Buena Vida Beach Festival in Colombia and the 25th edition of Caprices Festival in Switzerland."
     },
     "WhoMadeWho": {
       "color": "#10B981",
       "status": "active",
-      "note": "WhoMadeWho has an extensive touring schedule for 2027, featuring a mix of club shows, hybrid DJ sets, and festival appearances across North America, South America, Europe, and Australia."
+      "note": "WhoMadeWho maintains an active 2027 touring schedule featuring a blend of hybrid DJ sets, live performances, and major festival appearances across North America, South America, Europe, and Australia."
     },
     "ODESZA": {
       "color": "#6366F1",
       "status": "tba",
-      "note": "ODESZA currently has no officially announced tour dates for 2027. While some third-party aggregators display unverified or placeholder listings, official channels and major ticketing platforms confirm there are no scheduled performances at this time."
+      "note": "ODESZA currently has no officially announced tour dates for 2027. Official channels and major ticketing platforms confirm there are no scheduled performances at this time. Any listings found on third-party sites are unverified or appear to be erroneous placeholders."
     },
     "Franky Rizardo": {
       "color": "#F97316",
       "status": "active",
       "note": "Franky Rizardo is actively touring in 2027, with major festival appearances at SXM Festival and Coachella, alongside his 'More To Life' solo show series and various international club dates."
     },
-    "FISHER": {
-      "color": "#EF4444",
-      "status": "active",
-      "note": "FISHER is actively touring in 2027 with a mix of headline club residencies in Las Vegas and major festival appearances across North America and South America."
-    },
     "Fred again..": {
       "color": "#14B8A6",
       "status": "tba",
-      "note": "Fred again.. has no upcoming tour dates officially listed for 2027 at this time."
+      "note": "Fred again.. has no upcoming tour dates officially listed for 2027 at this time. Official channels and major ticketing platforms confirm there are currently no scheduled performances for the 2027 calendar year."
     },
     "Adam Ten": {
       "color": "#8B5CF6",
       "status": "active",
-      "note": "Adam Ten is actively performing internationally in 2027, with confirmed appearances in Tulum, Thailand, Brazil, the United Kingdom, and the United States, including a headline show in London and performances at Coachella."
+      "note": "Adam Ten is actively touring in 2027 with confirmed appearances in Mexico, Thailand, Brazil, the United Kingdom, and the United States, including festival sets at Coachella and a headline show in London."
     },
     "PAWSA": {
       "color": "#FACC15",
       "status": "active",
-      "note": "PAWSA is actively touring globally in 2027, with headline shows in Australia and Thailand, as well as major festival appearances including Coachella and performances at SantAnna in Mykonos."
+      "note": "PAWSA is actively touring globally in 2027, with headline shows in Australia and Thailand, major festival appearances at Coachella, and summer residency dates at SantAnna in Mykonos."
     },
     "Elderbrook": {
       "color": "#FB7185",
@@ -66,6 +61,31 @@
       "color": "#A3E635",
       "status": "active",
       "note": "Bob Moses has an active 2027 schedule featuring a mix of club sets and festival appearances across North and South America, including Palm Tree Music Festival and VELD Music Festival."
+    },
+    "Keinemusik": {
+      "color": "#A3E635",
+      "status": "active",
+      "note": "Keinemusik has announced select 2027 tour dates featuring the full collective (Rampa, &ME, and Adam Port) in Rio de Janeiro and Warsaw, alongside individual member appearances in various global locations."
+    },
+    "INNELLEA": {
+      "color": "#22D3EE",
+      "status": "active",
+      "note": "Innellea has several club appearances confirmed for early 2027 in Argentina, Spain, and Brazil. No major headline tour or festival circuit has been announced for the remainder of the year yet."
+    },
+    "Mind Against": {
+      "color": "#E879F9",
+      "status": "active",
+      "note": "Mind Against has confirmed appearances in early 2027, primarily focused on festival and club dates in Uruguay and Mexico, including performances at Narbona Punta del Este and Zamna Tulum."
+    },
+    "Jan Blomqvist": {
+      "color": "#38BDF8",
+      "status": "active",
+      "note": "Jan Blomqvist has a limited number of 2027 tour dates currently announced, including a club show in Bali in January and a major performance at Red Rocks Amphitheatre in April."
+    },
+    "Mita Gami": {
+      "color": "#A855F7",
+      "status": "active",
+      "note": "Mita Gami has several confirmed appearances in early 2027, including festival performances and club shows in Mexico, Israel, and the United States."
     }
   },
   "events": [
@@ -80,19 +100,6 @@
       "event_name": "Field Day 2027",
       "lat": -33.868,
       "lng": 151.2153,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2027-01-01-13",
-      "artist": "FISHER",
-      "date": "2027-01-01",
-      "display_date": "Jan 1, 2027",
-      "city": "Seattle, WA",
-      "country": "United States",
-      "venue": "WAMU Theater",
-      "event_name": "FISHER Tour",
-      "lat": 47.5932,
-      "lng": -122.3329,
       "crossover": ""
     },
     {
@@ -149,9 +156,24 @@
       "crossover": ""
     },
     {
+      "id": "mind-against-2027-01-03",
+      "artist": "Mind Against",
+      "date": "2027-01-03",
+      "end_date": "2027-01-03",
+      "display_date": "Jan 3, 2027",
+      "city": "Punta del Este",
+      "country": "Uruguay",
+      "venue": "Narbona Punta del Este",
+      "event_name": "Artbat - Mind Against - Mariano Mellino & PLASTIK FUNK x Endless Sound",
+      "lat": -34.96,
+      "lng": -54.94,
+      "crossover": ""
+    },
+    {
       "id": "rüf-2027-01-03-0",
       "artist": "RÜFÜS DU SOL",
       "date": "2027-01-03",
+      "end_date": "2027-01-03",
       "display_date": "Jan 3, 2027",
       "city": "San Francisco, CA",
       "country": "United States",
@@ -202,6 +224,34 @@
       "crossover": ""
     },
     {
+      "id": "jan-blomqvist-2027-01-06",
+      "artist": "Jan Blomqvist",
+      "date": "2027-01-06",
+      "end_date": "2027-01-06",
+      "display_date": "Jan 6, 2027",
+      "city": "Denpasar",
+      "country": "Indonesia",
+      "venue": "Zumana Bali",
+      "event_name": "Jan Blomqvist at Zumana Bali",
+      "lat": -8.7392,
+      "lng": 115.1709,
+      "crossover": ""
+    },
+    {
+      "id": "innellea-2027-01-07",
+      "artist": "INNELLEA",
+      "date": "2027-01-07",
+      "end_date": "2027-01-07",
+      "display_date": "Jan 7, 2027",
+      "city": "Mar del Plata",
+      "country": "Argentina",
+      "venue": "Mute, Club de Mar",
+      "event_name": "Innellea - MUTE",
+      "lat": -38.07,
+      "lng": -57.53,
+      "crossover": ""
+    },
+    {
       "id": "adr-2027-01-08-1",
       "artist": "Adriatique",
       "date": "2027-01-08",
@@ -226,6 +276,20 @@
       "event_name": "Buena Vida Beach Festival 2027",
       "lat": 10.4266,
       "lng": -75.5442,
+      "crossover": ""
+    },
+    {
+      "id": "mind-against-2027-01-08",
+      "artist": "Mind Against",
+      "date": "2027-01-08",
+      "end_date": "2027-01-08",
+      "display_date": "Jan 8, 2027",
+      "city": "Tulum",
+      "country": "Mexico",
+      "venue": "Zamna Tulum",
+      "event_name": "Adriatique presents X Tulum",
+      "lat": 20.21,
+      "lng": -87.46,
       "crossover": ""
     },
     {
@@ -283,6 +347,20 @@
       "crossover": ""
     },
     {
+      "id": "mita-gami-2027-01-09",
+      "artist": "Mita Gami",
+      "date": "2027-01-09",
+      "end_date": "2027-01-09",
+      "display_date": "Jan 9, 2027",
+      "city": "Playa del Carmen",
+      "country": "Mexico",
+      "venue": "Tulum Jungle",
+      "event_name": "Day Zero Tulum",
+      "lat": 20.6283,
+      "lng": -87.0739,
+      "crossover": ""
+    },
+    {
       "id": "paw-2027-01-09-18",
       "artist": "PAWSA",
       "date": "2027-01-09",
@@ -322,6 +400,20 @@
       "crossover": ""
     },
     {
+      "id": "mita-gami-2027-01-14",
+      "artist": "Mita Gami",
+      "date": "2027-01-14",
+      "end_date": "2027-01-15",
+      "display_date": "Jan 14–15, 2027",
+      "city": "Tel Aviv",
+      "country": "Israel",
+      "venue": "State of Music",
+      "event_name": "WHAT THEM GIRLS LIKE Presents: MITA GAMI",
+      "lat": 32.0853,
+      "lng": 34.7818,
+      "crossover": ""
+    },
+    {
       "id": "eld-2027-01-22-ny",
       "artist": "Elderbrook",
       "date": "2027-01-22",
@@ -335,19 +427,6 @@
       "crossover": ""
     },
     {
-      "id": "fis-2027-01-22-01",
-      "artist": "FISHER",
-      "date": "2027-01-22",
-      "display_date": "Jan 22, 2027",
-      "city": "Las Vegas, NV",
-      "country": "United States",
-      "venue": "OMNIA Nightclub",
-      "event_name": "FISHER Residency",
-      "lat": 36.1716,
-      "lng": -115.1745,
-      "crossover": ""
-    },
-    {
       "id": "who-2027-01-22",
       "artist": "WhoMadeWho",
       "date": "2027-01-22",
@@ -358,19 +437,6 @@
       "event_name": "Hybrid DJ Set",
       "lat": 47.4453,
       "lng": 12.3914,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2027-01-23-01",
-      "artist": "FISHER",
-      "date": "2027-01-23",
-      "display_date": "Jan 23, 2027",
-      "city": "Las Vegas, NV",
-      "country": "United States",
-      "venue": "OMNIA Nightclub",
-      "event_name": "FISHER Residency",
-      "lat": 36.1716,
-      "lng": -115.1745,
       "crossover": ""
     },
     {
@@ -427,6 +493,20 @@
       "crossover": ""
     },
     {
+      "id": "innellea-2027-01-30",
+      "artist": "INNELLEA",
+      "date": "2027-01-30",
+      "end_date": "2027-01-30",
+      "display_date": "Jan 30, 2027",
+      "city": "Madrid",
+      "country": "Spain",
+      "venue": "Live Las Ventas",
+      "event_name": "Hivernacle Pop Up Club Madrid",
+      "lat": 40.43,
+      "lng": -3.66,
+      "crossover": ""
+    },
+    {
       "id": "fra-2027-01-31-03",
       "artist": "Franky Rizardo",
       "date": "2027-01-31",
@@ -438,19 +518,6 @@
       "event_name": "More To Life",
       "lat": 52.3139,
       "lng": 4.9394,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2027-02-05-01",
-      "artist": "FISHER",
-      "date": "2027-02-05",
-      "display_date": "Feb 5, 2027",
-      "city": "Las Vegas, NV",
-      "country": "United States",
-      "venue": "OMNIA Nightclub",
-      "event_name": "FISHER Residency",
-      "lat": 36.1716,
-      "lng": -115.1745,
       "crossover": ""
     },
     {
@@ -494,20 +561,6 @@
       "crossover": ""
     },
     {
-      "id": "fis-2027-02-06-02",
-      "artist": "FISHER",
-      "date": "2027-02-06",
-      "end_date": "2027-02-07",
-      "display_date": "Feb 6–7, 2027",
-      "city": "West Palm Beach, FL",
-      "country": "United States",
-      "venue": "Various Venues",
-      "event_name": "Palm Tree Festival West Palm Beach 2027",
-      "lat": 26.7153,
-      "lng": -80.0534,
-      "crossover": ""
-    },
-    {
       "id": "who-2027-02-06",
       "artist": "WhoMadeWho",
       "date": "2027-02-06",
@@ -547,16 +600,17 @@
       "crossover": ""
     },
     {
-      "id": "fis-2027-02-09-01",
-      "artist": "FISHER",
-      "date": "2027-02-09",
-      "display_date": "Feb 9, 2027",
-      "city": "Rio de Janeiro",
+      "id": "innellea-2027-02-08",
+      "artist": "INNELLEA",
+      "date": "2027-02-08",
+      "end_date": "2027-02-08",
+      "display_date": "Feb 8, 2027",
+      "city": "Valinhos",
       "country": "Brazil",
-      "venue": "Museu do Amanhã",
-      "event_name": "BOMA presents: Carnaval 2027",
-      "lat": -22.8953,
-      "lng": -43.1794,
+      "venue": "Laroc Club",
+      "event_name": "Innellea at Laroc Club",
+      "lat": -22.97,
+      "lng": -46.99,
       "crossover": ""
     },
     {
@@ -597,34 +651,6 @@
       "event_name": "WhoMadeWho Live",
       "lat": 39.1911,
       "lng": -106.8236,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2027-02-19-02",
-      "artist": "FISHER",
-      "date": "2027-02-19",
-      "end_date": "2027-02-20",
-      "display_date": "Feb 19–20, 2027",
-      "city": "Aspen, CO",
-      "country": "United States",
-      "venue": "Rio Grande Park",
-      "event_name": "Palm Tree Festival Aspen 2027",
-      "lat": 39.1911,
-      "lng": -106.8175,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2027-02-19-03",
-      "artist": "FISHER",
-      "date": "2027-02-19",
-      "end_date": "2027-02-21",
-      "display_date": "Feb 19–21, 2027",
-      "city": "Mexico City",
-      "country": "Mexico",
-      "venue": "Autódromo Hermanos Rodríguez",
-      "event_name": "EDC Mexico 2027",
-      "lat": 19.4053,
-      "lng": -99.0897,
       "crossover": ""
     },
     {
@@ -679,6 +705,20 @@
       "lat": 19.4326,
       "lng": -99.1332,
       "crossover": "EDC Mexico"
+    },
+    {
+      "id": "mita-gami-2027-02-25",
+      "artist": "Mita Gami",
+      "date": "2027-02-25",
+      "end_date": "2027-02-25",
+      "display_date": "Feb 25, 2027",
+      "city": "Aspen",
+      "country": "United States",
+      "venue": "The Snow Lodge",
+      "event_name": "Mita Gami at The Snow Lodge",
+      "lat": 39.1911,
+      "lng": -106.8175,
+      "crossover": ""
     },
     {
       "id": "bob-moses-2027-02-26",
@@ -736,20 +776,6 @@
       "crossover": ""
     },
     {
-      "id": "fis-2027-03-05-14",
-      "artist": "FISHER",
-      "date": "2027-03-05",
-      "end_date": "2027-03-06",
-      "display_date": "Mar 5–6, 2027",
-      "city": "Phoenix, AZ",
-      "country": "United States",
-      "venue": "Steele Indian School Park",
-      "event_name": "M3F Music Festival 2027",
-      "lat": 33.4985,
-      "lng": -112.0703,
-      "crossover": ""
-    },
-    {
       "id": "ada-2027-03-06-15",
       "artist": "Adam Ten",
       "date": "2027-03-06",
@@ -763,16 +789,31 @@
       "crossover": ""
     },
     {
-      "id": "fis-2027-03-06-01",
-      "artist": "FISHER",
+      "id": "keinemusik-rio-2027-03-06",
+      "artist": "Keinemusik",
       "date": "2027-03-06",
+      "end_date": "2027-03-06",
       "display_date": "Mar 6, 2027",
-      "city": "Las Vegas, NV",
-      "country": "United States",
-      "venue": "OMNIA Nightclub",
-      "event_name": "FISHER Residency",
-      "lat": 36.1716,
-      "lng": -115.1745,
+      "city": "Rio de Janeiro",
+      "country": "Brazil",
+      "venue": "Marina da Glória",
+      "event_name": "Kloud in",
+      "lat": -22.9139,
+      "lng": -43.1729,
+      "crossover": ""
+    },
+    {
+      "id": "bed-2027-03-12-caprices",
+      "artist": "Bedouin",
+      "date": "2027-03-12",
+      "end_date": "2027-03-21",
+      "display_date": "Mar 12–21, 2027",
+      "city": "Gstaad",
+      "country": "Switzerland",
+      "venue": "Eggli Site",
+      "event_name": "Caprices Festival 2027 - 25th Edition",
+      "lat": 46.4763,
+      "lng": 7.2853,
       "crossover": ""
     },
     {
@@ -801,19 +842,6 @@
       "event_name": "Bob Moses (Club Set) All Night Long",
       "lat": 34.04,
       "lng": -118.22,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2027-03-13-01",
-      "artist": "FISHER",
-      "date": "2027-03-13",
-      "display_date": "Mar 13, 2027",
-      "city": "Bali",
-      "country": "Indonesia",
-      "venue": "Savaya Bali",
-      "event_name": "FISHER Live",
-      "lat": -8.8275,
-      "lng": 115.1033,
       "crossover": ""
     },
     {
@@ -1029,6 +1057,20 @@
       "crossover": ""
     },
     {
+      "id": "jan-blomqvist-2027-04-02",
+      "artist": "Jan Blomqvist",
+      "date": "2027-04-02",
+      "end_date": "2027-04-02",
+      "display_date": "Apr 2, 2027",
+      "city": "Morrison",
+      "country": "United States",
+      "venue": "Red Rocks Park and Amphitheatre",
+      "event_name": "Nora En Pure Presents Purified Red Rocks",
+      "lat": 39.6654,
+      "lng": -105.2057,
+      "crossover": "Nora En Pure"
+    },
+    {
       "id": "eld-2027-04-03-25",
       "artist": "Elderbrook",
       "date": "2027-04-03",
@@ -1217,20 +1259,6 @@
       "crossover": "Coachella"
     },
     {
-      "id": "fis-2027-04-30-01",
-      "artist": "FISHER",
-      "date": "2027-04-30",
-      "end_date": "2027-05-02",
-      "display_date": "Apr 30–May 2, 2027",
-      "city": "Sao Paulo",
-      "country": "Brazil",
-      "venue": "Interlagos Circuit",
-      "event_name": "Tomorrowland Brasil 2027",
-      "lat": -23.7037,
-      "lng": -46.6997,
-      "crossover": ""
-    },
-    {
       "id": "who-2027-05-28",
       "artist": "WhoMadeWho",
       "date": "2027-05-28",
@@ -1298,6 +1326,19 @@
       "crossover": ""
     },
     {
+      "id": "adr-2027-06-12-1",
+      "artist": "Adriatique",
+      "date": "2027-06-12",
+      "display_date": "Jun 12, 2027",
+      "city": "Toronto",
+      "country": "Canada",
+      "venue": "Port Lands",
+      "event_name": "Adriatique presents X Forever: Toronto",
+      "lat": 43.6426,
+      "lng": -79.3471,
+      "crossover": ""
+    },
+    {
       "id": "adr-2027-06-17-1",
       "artist": "Adriatique",
       "date": "2027-06-17",
@@ -1324,6 +1365,20 @@
       "crossover": ""
     },
     {
+      "id": "keinemusik-warsaw-2027-06-26",
+      "artist": "Keinemusik",
+      "date": "2027-06-26",
+      "end_date": "2027-06-26",
+      "display_date": "Jun 26, 2027",
+      "city": "Warsaw",
+      "country": "Poland",
+      "venue": "Kloud in",
+      "event_name": "Keinemusik in Warsaw",
+      "lat": 52.2297,
+      "lng": 21.0122,
+      "crossover": ""
+    },
+    {
       "id": "eld-2027-07-10-at",
       "artist": "Elderbrook",
       "date": "2027-07-10",
@@ -1334,19 +1389,6 @@
       "event_name": "Electric Love Festival 2027",
       "lat": 47.8067,
       "lng": 13.175,
-      "crossover": ""
-    },
-    {
-      "id": "fis-2027-07-11-01",
-      "artist": "FISHER",
-      "date": "2027-07-11",
-      "display_date": "Jul 11, 2027",
-      "city": "Calgary, AB",
-      "country": "Canada",
-      "venue": "Badland's Tent",
-      "event_name": "FISHER Live",
-      "lat": 51.0447,
-      "lng": -114.0719,
       "crossover": ""
     },
     {
@@ -1377,20 +1419,6 @@
       "crossover": ""
     },
     {
-      "id": "fis-2027-08-07-01",
-      "artist": "FISHER",
-      "date": "2027-08-07",
-      "end_date": "2027-08-08",
-      "display_date": "Aug 7–8, 2027",
-      "city": "Montreal, QC",
-      "country": "Canada",
-      "venue": "Parc Jean-Drapeau",
-      "event_name": "IleSoniq 2027",
-      "lat": 45.5039,
-      "lng": -73.525,
-      "crossover": ""
-    },
-    {
       "id": "paw-2027-08-11-24",
       "artist": "PAWSA",
       "date": "2027-08-11",
@@ -1401,6 +1429,19 @@
       "event_name": "PAWSA at SantAnna",
       "lat": 37.4415,
       "lng": 25.3667,
+      "crossover": ""
+    },
+    {
+      "id": "adr-2027-11-06-1",
+      "artist": "Adriatique",
+      "date": "2027-11-06",
+      "display_date": "Nov 6, 2027",
+      "city": "San Francisco",
+      "country": "United States",
+      "venue": "The Midway",
+      "event_name": "Adriatique at The Midway",
+      "lat": 37.7535,
+      "lng": -122.3875,
       "crossover": ""
     }
   ],
