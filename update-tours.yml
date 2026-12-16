@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '0 0 1 * *' # Runs on the 1st of every month at 00:00 UTC
   push:
+    branches:
+      - main
     paths:
       - 'artists.yml'
       - 'artists.yaml'
