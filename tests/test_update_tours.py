@@ -296,6 +296,28 @@ def test_fetch_latest_events_only_new_skips_known_artists(monkeypatch):
     assert "missed_runs" not in data["events"][0]
 
 
+def test_fetch_latest_events_fresh_event_with_same_id_replaces_old_copy(monkeypatch):
+    old = _make_event(id="bob-moses-2027-02-06", date="2027-02-06", venue="Various Venues")
+    fresh = _make_event(id="bob-moses-2027-02-06", date="2027-02-06", venue="Meyer Amphitheatre", source_url="https://a")
+
+    monkeypatch.setattr(update_tours, "genai", type("G", (), {"Client": lambda api_key: None}))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(update_tours, "fetch_artist_events", lambda **kw: ("note", [dict(fresh)], True))
+    monkeypatch.setattr(update_tours.time, "sleep", lambda s: None)
+
+    data = {"artists": {}, "events": [old], "past_events": []}
+    data = update_tours.fetch_latest_events(data, artists=["Adriatique"])
+    assert [(e["id"], e["venue"]) for e in data["events"]] == [("bob-moses-2027-02-06", "Meyer Amphitheatre")]
+    assert "missed_runs" not in data["events"][0]
+
+
+def test_ensure_unique_ids_suffixes_collisions():
+    past = [_make_event(id="a")]
+    upcoming = [_make_event(id="a"), _make_event(id="b"), _make_event(id="b")]
+    update_tours.ensure_unique_ids(past, upcoming)
+    assert [e["id"] for e in past + upcoming] == ["a", "a-2", "b", "b-2"]
+
+
 def test_archive_past_events_year_bounds_and_multiday_cutoff():
     events = [
         _make_event(id="pre-2027", date="2026-12-30", end_date="2026-12-30"),
