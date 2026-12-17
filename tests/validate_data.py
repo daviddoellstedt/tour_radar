@@ -50,7 +50,7 @@ def _validate_event_list(
     tracked_artists: set[str],
     seen_ids: dict[str, str],
     errors: list[str],
-    enforce_2027: bool = True,
+    enforce_target_year: bool = True,
 ) -> None:
     if not isinstance(events, list):
         errors.append(f"{label} must be a list.")
@@ -91,7 +91,7 @@ def _validate_event_list(
         date_val = ev.get("date")
         if not _is_valid_iso_date(date_val):
             errors.append(f"{prefix}: invalid date '{date_val}' (expected YYYY-MM-DD).")
-        elif enforce_2027 and not (update_tours.TARGET_YEAR_START <= date_val <= update_tours.TARGET_YEAR_END):
+        elif enforce_target_year and not (update_tours.TARGET_YEAR_START <= date_val <= update_tours.TARGET_YEAR_END):
             errors.append(
                 f"{prefix}: date '{date_val}' is outside target window "
                 f"{update_tours.TARGET_YEAR_START}..{update_tours.TARGET_YEAR_END}."
@@ -130,12 +130,7 @@ def _validate_event_list(
                 seen_semantic[sem_key] = ev_id
 
             if effective_end:
-                g_key = (
-                    update_tours.normalize_text(ev.get("artist", "")),
-                    update_tours.normalize_city(ev.get("city", "")),
-                    update_tours.normalize_text(ev.get("venue", "")),
-                    update_tours.normalize_text(ev.get("event_name", "")),
-                )
+                g_key = update_tours.event_group_key(ev)
                 range_groups.setdefault(g_key, []).append((ev_id, date_val, effective_end))
 
     # Flag overlapping entries wholly contained inside another entry of the exact same event_name
@@ -178,6 +173,8 @@ def validate_data(
     for key in ("artists", "events"):
         if key not in events_payload:
             errors.append(f"events.json missing top-level key '{key}'.")
+    if events_payload.get("year") != update_tours.TARGET_YEAR:
+        errors.append(f"events.json 'year' must be {update_tours.TARGET_YEAR}, got {events_payload.get('year')!r}.")
 
     meta_map = events_payload.get("artists", {})
     if not isinstance(meta_map, dict):
@@ -212,7 +209,7 @@ def validate_data(
         tracked_set,
         seen_ids,
         errors,
-        enforce_2027=True,
+        enforce_target_year=True,
     )
 
     if "past_events" in events_payload:
@@ -222,7 +219,7 @@ def validate_data(
             tracked_set,
             seen_ids,
             errors,
-            enforce_2027=False,
+            enforce_target_year=False,
         )
 
     # Check artist active/tba status consistency against upcoming events
