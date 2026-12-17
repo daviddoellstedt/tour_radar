@@ -1,6 +1,6 @@
 {
-  "last_checked": "2026-12-17T04:50:47Z",
-  "last_updated": "2026-12-17T04:50:47Z",
+  "last_checked": "2026-12-17T05:31:27Z",
+  "last_updated": "2026-12-17T05:31:27Z",
   "artists": {
     "RÜFÜS DU SOL": {
       "color": "#38BDF8",
@@ -15,7 +15,7 @@
     "Monolink": {
       "color": "#F59E0B",
       "status": "active",
-      "note": "Monolink has a confirmed schedule for 2027, including club shows in Brazil and Mexico, as well as major festival appearances at The Unlimited Festival in France and Pohoda Festival in Slovakia."
+      "note": "Monolink has a confirmed schedule for 2027, including club shows in Brazil and France, as well as a newly announced performance in Bangkok, Thailand."
     },
     "Bedouin": {
       "color": "#EC4899",
@@ -40,22 +40,22 @@
     "Fred again..": {
       "color": "#14B8A6",
       "status": "tba",
-      "note": "Fred again.. has no upcoming tour dates, residencies, or festival appearances officially listed for the 2027 calendar year. Official channels and major ticketing platforms confirm there are currently no scheduled performances for 2027."
+      "note": "Fred again.. has no officially announced tour dates, residencies, or festival appearances for the 2027 calendar year. Official channels and major ticketing platforms confirm that his 2027 schedule is currently empty."
     },
     "Adam Ten": {
       "color": "#8B5CF6",
       "status": "active",
-      "note": "Adam Ten is actively touring in 2027 with confirmed appearances in Mexico, Thailand, Brazil, the United Kingdom, and the United States, including festival sets at Coachella and a headline show in London."
+      "note": "Adam Ten is actively touring in 2027 with confirmed appearances across Mexico, Thailand, Brazil, the United Kingdom, and the United States, including festival sets at Coachella and a headline show in London."
     },
     "PAWSA": {
       "color": "#FACC15",
       "status": "active",
-      "note": "PAWSA is actively touring globally in 2027, with headline shows in Australia, major festival appearances at Coachella, and summer residency dates at SantAnna in Mykonos."
+      "note": "PAWSA is actively touring in 2027 with headline shows in Australia, festival appearances at Coachella, and summer residency dates at SantAnna in Mykonos, plus a newly announced Las Vegas debut."
     },
     "Elderbrook": {
       "color": "#FB7185",
       "status": "active",
-      "note": "Elderbrook is actively touring in 2027, primarily supporting his album 'Heart on a Wire' with a North American headline tour in the spring, alongside various international festival appearances and DJ sets."
+      "note": "Elderbrook is actively touring in 2027, supporting his album 'Heart on a Wire' with a North American headline tour in the spring, alongside various international festival appearances and DJ sets."
     },
     "Bob Moses": {
       "color": "#A3E635",
@@ -65,7 +65,7 @@
     "Keinemusik": {
       "color": "#A3E635",
       "status": "active",
-      "note": "Keinemusik has announced select 2027 tour dates featuring the full collective (Rampa, &ME, and Adam Port) in Rio de Janeiro and Warsaw, alongside individual member appearances in global locations such as Tulum, Aspen, Tbilisi, and London."
+      "note": "Keinemusik has announced a series of 2027 tour dates, including full collective shows in Rio de Janeiro and Warsaw, as well as individual appearances by Rampa, &ME, Adam Port, and Reznik in locations such as Tulum, Aspen, Tbilisi, Detroit, and London."
     },
     "INNELLEA": {
       "color": "#22D3EE",
@@ -95,12 +95,27 @@
     "Black Coffee": {
       "color": "#EC4899",
       "status": "active",
-      "note": "Black Coffee has several confirmed appearances for 2027, including his curated 'Black Coffee Weekender' in Cape Town, a performance at Zamna Tulum, and a two-night residency at the Grand Palais in Paris."
+      "note": "Black Coffee has a confirmed 2027 schedule featuring his curated 'Black Coffee Weekender' in Cape Town, a performance at Zamna Tulum, and a two-night residency at the Grand Palais in Paris."
     },
     "Jamie xx": {
       "color": "#10B981",
       "status": "tba",
       "note": "There are currently no confirmed solo tour dates or festival appearances announced for Jamie xx for the 2027 calendar year. While some third-party aggregators list dates for 'The xx' in 2027, these are not confirmed solo Jamie xx events."
+    },
+    "Khruangbin": {
+      "color": "#6366F1",
+      "status": "active",
+      "note": "Khruangbin has announced appearances at major festivals in 2027, including Estéreo Picnic and the New Orleans Jazz & Heritage Festival, along with a standalone date in Lima, Peru. No full headline tour has been announced at this time."
+    },
+    "Masego": {
+      "color": "#F97316",
+      "status": "active",
+      "note": "Masego is embarking on his 'Fix Your Face' tour in early 2027, with a series of headline dates scheduled across Europe and the UK throughout February 2027."
+    },
+    "Rampa": {
+      "color": "#EF4444",
+      "status": "active",
+      "note": "Rampa has several confirmed 2027 appearances, including club shows in Thailand and the US, as well as a major festival appearance in London with &ME."
     }
   },
   "events": [
@@ -146,6 +161,34 @@
       "crossover": ""
     },
     {
+      "id": "adam-port-uruguay-2027-01-02",
+      "artist": "Keinemusik",
+      "date": "2027-01-02",
+      "end_date": "2027-01-02",
+      "display_date": "Jan 2, 2027",
+      "city": "San Carlos",
+      "country": "Uruguay",
+      "venue": "Fundación Pablo Atchugarry",
+      "event_name": "Adam Port",
+      "lat": -34.8333,
+      "lng": -54.9167,
+      "crossover": "Adam Port"
+    },
+    {
+      "id": "rampa-phuket-2027-01-02",
+      "artist": "Keinemusik",
+      "date": "2027-01-02",
+      "end_date": "2027-01-02",
+      "display_date": "Jan 2, 2027",
+      "city": "Pa Tong",
+      "country": "Thailand",
+      "venue": "Café del Mar",
+      "event_name": "Rampa",
+      "lat": 7.8997,
+      "lng": 98.2954,
+      "crossover": "Rampa"
+    },
+    {
       "id": "mon-2027-01-02-6",
       "artist": "Monolink",
       "date": "2027-01-02",
@@ -157,6 +200,20 @@
       "event_name": "Monolink Summer Tour",
       "lat": -27.5973,
       "lng": -48.5496,
+      "crossover": ""
+    },
+    {
+      "id": "rampa-2027-01-02",
+      "artist": "Rampa",
+      "date": "2027-01-02",
+      "end_date": "2027-01-02",
+      "display_date": "Jan 2, 2027",
+      "city": "Phuket",
+      "country": "Thailand",
+      "venue": "Café del Mar Phuket",
+      "event_name": "Rampa at Café del Mar",
+      "lat": 7.9467,
+      "lng": 98.2752,
       "crossover": ""
     },
     {
@@ -185,6 +242,20 @@
       "lat": -38.0172,
       "lng": -57.5489,
       "crossover": ""
+    },
+    {
+      "id": "andme-tulum-2027-01-03",
+      "artist": "Keinemusik",
+      "date": "2027-01-03",
+      "end_date": "2027-01-03",
+      "display_date": "Jan 3, 2027",
+      "city": "Tulum",
+      "country": "Mexico",
+      "venue": "Ikal Arena",
+      "event_name": "&ME",
+      "lat": 20.2114,
+      "lng": -87.4654,
+      "crossover": "&ME"
     },
     {
       "id": "mind-against-2027-01-03",
@@ -393,19 +464,6 @@
       "crossover": "X Tulum"
     },
     {
-      "id": "who-2027-01-08",
-      "artist": "WhoMadeWho",
-      "date": "2027-01-08",
-      "display_date": "Jan 8, 2027",
-      "city": "Tulum",
-      "country": "Mexico",
-      "venue": "Zamna Tulum",
-      "event_name": "Adriatique present X Tulum",
-      "lat": 20.2145,
-      "lng": -87.4632,
-      "crossover": "X Tulum"
-    },
-    {
       "id": "bob-moses-2027-01-09-a",
       "artist": "Bob Moses",
       "date": "2027-01-09",
@@ -472,6 +530,20 @@
       "lat": 10.5333,
       "lng": -75.5333,
       "crossover": ""
+    },
+    {
+      "id": "adam-port-tulum-2027-01-10",
+      "artist": "Keinemusik",
+      "date": "2027-01-10",
+      "end_date": "2027-01-10",
+      "display_date": "Jan 10, 2027",
+      "city": "Tulum",
+      "country": "Mexico",
+      "venue": "Zamna",
+      "event_name": "Adam Port",
+      "lat": 20.2114,
+      "lng": -87.4654,
+      "crossover": "Adam Port"
     },
     {
       "id": "who-2027-01-10",
@@ -773,6 +845,20 @@
       "crossover": ""
     },
     {
+      "id": "masego-2027-02-11",
+      "artist": "Masego",
+      "date": "2027-02-11",
+      "end_date": "2027-02-11",
+      "display_date": "Feb 11, 2027",
+      "city": "Milan",
+      "country": "Italy",
+      "venue": "Alcatraz",
+      "event_name": "Fix Your Face Tour",
+      "lat": 45.4945,
+      "lng": 9.1825,
+      "crossover": ""
+    },
+    {
       "id": "fra-2027-02-12-04",
       "artist": "Franky Rizardo",
       "date": "2027-02-12",
@@ -784,6 +870,20 @@
       "event_name": "BOMA presents: Carnaval 2027",
       "lat": -22.8953,
       "lng": -43.1789,
+      "crossover": ""
+    },
+    {
+      "id": "masego-2027-02-12",
+      "artist": "Masego",
+      "date": "2027-02-12",
+      "end_date": "2027-02-12",
+      "display_date": "Feb 12, 2027",
+      "city": "Zürich",
+      "country": "Switzerland",
+      "venue": "Halle 622",
+      "event_name": "Fix Your Face Tour",
+      "lat": 47.4116,
+      "lng": 8.5465,
       "crossover": ""
     },
     {
@@ -814,16 +914,59 @@
       "crossover": ""
     },
     {
-      "id": "who-2027-02-13",
-      "artist": "WhoMadeWho",
-      "date": "2027-02-13",
-      "display_date": "Feb 13, 2027",
-      "city": "Aspen",
-      "country": "United States",
-      "venue": "The Snow Lodge",
-      "event_name": "WhoMadeWho Live",
-      "lat": 39.1911,
-      "lng": -106.8236,
+      "id": "masego-2027-02-14",
+      "artist": "Masego",
+      "date": "2027-02-14",
+      "end_date": "2027-02-14",
+      "display_date": "Feb 14, 2027",
+      "city": "Copenhagen",
+      "country": "Denmark",
+      "venue": "VEGA",
+      "event_name": "Fix Your Face Tour",
+      "lat": 55.6675,
+      "lng": 12.5375,
+      "crossover": ""
+    },
+    {
+      "id": "masego-2027-02-15",
+      "artist": "Masego",
+      "date": "2027-02-15",
+      "end_date": "2027-02-15",
+      "display_date": "Feb 15, 2027",
+      "city": "Johanneshov",
+      "country": "Sweden",
+      "venue": "Fållan",
+      "event_name": "Fix Your Face Tour",
+      "lat": 59.2933,
+      "lng": 18.0833,
+      "crossover": ""
+    },
+    {
+      "id": "masego-2027-02-17",
+      "artist": "Masego",
+      "date": "2027-02-17",
+      "end_date": "2027-02-17",
+      "display_date": "Feb 17, 2027",
+      "city": "Berlin",
+      "country": "Germany",
+      "venue": "Huxley's Neue Welt",
+      "event_name": "Fix Your Face Tour",
+      "lat": 52.4865,
+      "lng": 13.4133,
+      "crossover": ""
+    },
+    {
+      "id": "masego-2027-02-18",
+      "artist": "Masego",
+      "date": "2027-02-18",
+      "end_date": "2027-02-18",
+      "display_date": "Feb 18, 2027",
+      "city": "Cologne",
+      "country": "Germany",
+      "venue": "Live Music Hall",
+      "event_name": "Fix Your Face Tour",
+      "lat": 50.9475,
+      "lng": 6.9158,
       "crossover": ""
     },
     {
@@ -854,6 +997,34 @@
       "crossover": ""
     },
     {
+      "id": "rampa-aspen-2027-02-20",
+      "artist": "Keinemusik",
+      "date": "2027-02-20",
+      "end_date": "2027-02-20",
+      "display_date": "Feb 20, 2027",
+      "city": "Aspen",
+      "country": "United States",
+      "venue": "Snow Lodge",
+      "event_name": "Rampa",
+      "lat": 39.1911,
+      "lng": -106.8175,
+      "crossover": "Rampa"
+    },
+    {
+      "id": "rampa-2027-02-20",
+      "artist": "Rampa",
+      "date": "2027-02-20",
+      "end_date": "2027-02-20",
+      "display_date": "Feb 20, 2027",
+      "city": "Aspen",
+      "country": "United States",
+      "venue": "The Snow Lodge",
+      "event_name": "Rampa at The Snow Lodge",
+      "lat": 39.1911,
+      "lng": -106.8175,
+      "crossover": ""
+    },
+    {
       "id": "who-2027-02-20",
       "artist": "WhoMadeWho",
       "date": "2027-02-20",
@@ -864,6 +1035,20 @@
       "event_name": "Hybrid DJ Set",
       "lat": 40.6782,
       "lng": -73.9442,
+      "crossover": ""
+    },
+    {
+      "id": "masego-2027-02-21",
+      "artist": "Masego",
+      "date": "2027-02-21",
+      "end_date": "2027-02-21",
+      "display_date": "Feb 21, 2027",
+      "city": "Paris",
+      "country": "France",
+      "venue": "Salle Pleyel",
+      "event_name": "Fix Your Face Tour",
+      "lat": 48.8783,
+      "lng": 2.3014,
       "crossover": ""
     },
     {
@@ -878,6 +1063,48 @@
       "lat": 19.4326,
       "lng": -99.1332,
       "crossover": "EDC Mexico"
+    },
+    {
+      "id": "masego-2027-02-22",
+      "artist": "Masego",
+      "date": "2027-02-22",
+      "end_date": "2027-02-22",
+      "display_date": "Feb 22, 2027",
+      "city": "Brussels",
+      "country": "Belgium",
+      "venue": "Cirque Royal",
+      "event_name": "Fix Your Face Tour",
+      "lat": 50.8497,
+      "lng": 4.3625,
+      "crossover": ""
+    },
+    {
+      "id": "masego-2027-02-23",
+      "artist": "Masego",
+      "date": "2027-02-23",
+      "end_date": "2027-02-23",
+      "display_date": "Feb 23, 2027",
+      "city": "Amsterdam",
+      "country": "Netherlands",
+      "venue": "AFAS Live",
+      "event_name": "Fix Your Face Tour",
+      "lat": 52.3125,
+      "lng": 4.9417,
+      "crossover": ""
+    },
+    {
+      "id": "masego-2027-02-25",
+      "artist": "Masego",
+      "date": "2027-02-25",
+      "end_date": "2027-02-25",
+      "display_date": "Feb 25, 2027",
+      "city": "London",
+      "country": "United Kingdom",
+      "venue": "The O2",
+      "event_name": "Fix Your Face Tour",
+      "lat": 51.503,
+      "lng": 0.0032,
+      "crossover": ""
     },
     {
       "id": "mita-gami-2027-02-25",
@@ -963,6 +1190,19 @@
       "crossover": ""
     },
     {
+      "id": "paw-2027-02-27-21",
+      "artist": "PAWSA",
+      "date": "2027-02-27",
+      "display_date": "Feb 27, 2027",
+      "city": "Las Vegas",
+      "country": "United States",
+      "venue": "LIV at Fontainebleau",
+      "event_name": "PAWSA at LIV Las Vegas",
+      "lat": 36.1396,
+      "lng": -115.161,
+      "crossover": ""
+    },
+    {
       "id": "bob-moses-2027-03-05",
       "artist": "Bob Moses",
       "date": "2027-03-05",
@@ -1003,6 +1243,20 @@
       "lat": -22.9139,
       "lng": -43.1729,
       "crossover": ""
+    },
+    {
+      "id": "rampa-2027-03-06",
+      "artist": "Rampa",
+      "date": "2027-03-06",
+      "end_date": "2027-03-06",
+      "display_date": "Mar 6, 2027",
+      "city": "Rio de Janeiro",
+      "country": "Brazil",
+      "venue": "Kloud in",
+      "event_name": "Keinemusik: Kloud in",
+      "lat": -22.9068,
+      "lng": -43.1729,
+      "crossover": "Keinemusik"
     },
     {
       "id": "bed-2027-03-12-caprices",
@@ -1115,6 +1369,20 @@
       "crossover": ""
     },
     {
+      "id": "khruangbin-2027-03-19",
+      "artist": "Khruangbin",
+      "date": "2027-03-19",
+      "end_date": "2027-03-21",
+      "display_date": "Mar 19–21, 2027",
+      "city": "Bogotá",
+      "country": "Colombia",
+      "venue": "Parque Simón Bolívar",
+      "event_name": "Estéreo Picnic Festival",
+      "lat": 4.6534,
+      "lng": -74.0835,
+      "crossover": ""
+    },
+    {
       "id": "eld-2027-03-20-24",
       "artist": "Elderbrook",
       "date": "2027-03-20",
@@ -1125,6 +1393,34 @@
       "event_name": "Heart on a Wire Tour",
       "lat": 45.5106,
       "lng": -73.5634,
+      "crossover": ""
+    },
+    {
+      "id": "keinemusik-tbilisi-2027-03-20",
+      "artist": "Keinemusik",
+      "date": "2027-03-20",
+      "end_date": "2027-03-20",
+      "display_date": "Mar 20, 2027",
+      "city": "Tbilisi",
+      "country": "Georgia",
+      "venue": "Loco Park",
+      "event_name": "Keinemusik Night with &ME and Adam Port",
+      "lat": 41.7151,
+      "lng": 44.8271,
+      "crossover": "&ME, Adam Port"
+    },
+    {
+      "id": "khruangbin-2027-03-22",
+      "artist": "Khruangbin",
+      "date": "2027-03-22",
+      "end_date": "2027-03-22",
+      "display_date": "Mar 22, 2027",
+      "city": "Lima",
+      "country": "Peru",
+      "venue": "Anfiteatro Parque de la Exposición",
+      "event_name": "Khruangbin Live",
+      "lat": -12.0653,
+      "lng": -77.0344,
       "crossover": ""
     },
     {
@@ -1151,6 +1447,20 @@
       "event_name": "Heart on a Wire Tour",
       "lat": 43.6591,
       "lng": -70.2568,
+      "crossover": ""
+    },
+    {
+      "id": "khruangbin-2027-03-24",
+      "artist": "Khruangbin",
+      "date": "2027-03-24",
+      "end_date": "2027-03-24",
+      "display_date": "Mar 24, 2027",
+      "city": "Santiago",
+      "country": "Chile",
+      "venue": "Fauna Otoño",
+      "event_name": "Fauna Otoño",
+      "lat": -33.4489,
+      "lng": -70.6693,
       "crossover": ""
     },
     {
@@ -1328,6 +1638,20 @@
       "crossover": ""
     },
     {
+      "id": "mon-2027-04-03-1",
+      "artist": "Monolink",
+      "date": "2027-04-03",
+      "end_date": "2027-04-03",
+      "display_date": "Apr 3, 2027",
+      "city": "Bangkok",
+      "country": "Thailand",
+      "venue": "Sphere Hall, Emsphere",
+      "event_name": "Beauty Of It All Global Tour",
+      "lat": 13.7305,
+      "lng": 100.5755,
+      "crossover": ""
+    },
+    {
       "id": "who-2027-04-03",
       "artist": "WhoMadeWho",
       "date": "2027-04-03",
@@ -1353,6 +1677,20 @@
       "lat": 55.8597,
       "lng": -4.2875,
       "crossover": ""
+    },
+    {
+      "id": "ada-2027-04-09-16",
+      "artist": "Adam Ten",
+      "date": "2027-04-09",
+      "end_date": "2027-04-11",
+      "display_date": "Apr 9–11, 2027",
+      "city": "Indio, CA",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Valley Music and Arts Festival (Weekend 1)",
+      "lat": 33.676,
+      "lng": -116.2372,
+      "crossover": "Coachella"
     },
     {
       "id": "adr-2027-04-09-1",
@@ -1383,20 +1721,6 @@
     },
     {
       "id": "paw-2027-04-09-20",
-      "artist": "PAWSA",
-      "date": "2027-04-09",
-      "end_date": "2027-04-11",
-      "display_date": "Apr 9–11, 2027",
-      "city": "Indio, CA",
-      "country": "United States",
-      "venue": "Empire Polo Club",
-      "event_name": "Coachella Valley Music and Arts Festival",
-      "lat": 33.676,
-      "lng": -116.2372,
-      "crossover": "Coachella"
-    },
-    {
-      "id": "paw-2027-04-09-21",
       "artist": "PAWSA",
       "date": "2027-04-09",
       "end_date": "2027-04-11",
@@ -1450,6 +1774,20 @@
       "crossover": "Coachella"
     },
     {
+      "id": "ada-2027-04-16-17",
+      "artist": "Adam Ten",
+      "date": "2027-04-16",
+      "end_date": "2027-04-18",
+      "display_date": "Apr 16–18, 2027",
+      "city": "Indio, CA",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Valley Music and Arts Festival (Weekend 2)",
+      "lat": 33.676,
+      "lng": -116.2372,
+      "crossover": "Coachella"
+    },
+    {
       "id": "fra-2027-04-16-12",
       "artist": "Franky Rizardo",
       "date": "2027-04-16",
@@ -1478,20 +1816,6 @@
       "crossover": "Coachella"
     },
     {
-      "id": "paw-2027-04-16-22",
-      "artist": "PAWSA",
-      "date": "2027-04-16",
-      "end_date": "2027-04-18",
-      "display_date": "Apr 16–18, 2027",
-      "city": "Indio, CA",
-      "country": "United States",
-      "venue": "Empire Polo Club",
-      "event_name": "Coachella Valley Music and Arts Festival",
-      "lat": 33.676,
-      "lng": -116.2372,
-      "crossover": "Coachella"
-    },
-    {
       "id": "adr-2027-04-17-1",
       "artist": "Adriatique",
       "date": "2027-04-17",
@@ -1503,6 +1827,20 @@
       "lat": 40.4637,
       "lng": -3.6175,
       "crossover": ""
+    },
+    {
+      "id": "reznik-tallinn-2027-04-17",
+      "artist": "Keinemusik",
+      "date": "2027-04-17",
+      "end_date": "2027-04-17",
+      "display_date": "Apr 17, 2027",
+      "city": "Tallinn",
+      "country": "Estonia",
+      "venue": "Cruise Terminal",
+      "event_name": "Reznik",
+      "lat": 59.437,
+      "lng": 24.7536,
+      "crossover": "Reznik"
     },
     {
       "id": "ada-2027-04-18-17",
@@ -1519,6 +1857,20 @@
       "crossover": "Coachella"
     },
     {
+      "id": "khruangbin-2027-04-23",
+      "artist": "Khruangbin",
+      "date": "2027-04-23",
+      "end_date": "2027-05-02",
+      "display_date": "Apr 23–May 2, 2027",
+      "city": "New Orleans",
+      "country": "United States",
+      "venue": "Fair Grounds Race Course",
+      "event_name": "New Orleans Jazz & Heritage Festival",
+      "lat": 29.9833,
+      "lng": -90.0933,
+      "crossover": ""
+    },
+    {
       "id": "black-coffee-paris-2027-05-06",
       "artist": "Black Coffee",
       "date": "2027-05-06",
@@ -1531,6 +1883,20 @@
       "lat": 48.8662,
       "lng": 2.3125,
       "crossover": ""
+    },
+    {
+      "id": "reznik-bielefeld-2027-05-08",
+      "artist": "Keinemusik",
+      "date": "2027-05-08",
+      "end_date": "2027-05-08",
+      "display_date": "May 8, 2027",
+      "city": "Bielefeld",
+      "country": "Germany",
+      "venue": "Düne 13",
+      "event_name": "Reznik",
+      "lat": 52.0208,
+      "lng": 8.5325,
+      "crossover": "Reznik"
     },
     {
       "id": "who-2027-05-28",
@@ -1573,6 +1939,20 @@
       "crossover": ""
     },
     {
+      "id": "andme-detroit-2027-05-31",
+      "artist": "Keinemusik",
+      "date": "2027-05-31",
+      "end_date": "2027-05-31",
+      "display_date": "May 31, 2027",
+      "city": "Detroit",
+      "country": "United States",
+      "venue": "Movement Festival",
+      "event_name": "&ME",
+      "lat": 42.3314,
+      "lng": -83.0458,
+      "crossover": "&ME"
+    },
+    {
       "id": "adr-2027-06-11-1",
       "artist": "Adriatique",
       "date": "2027-06-11",
@@ -1598,19 +1978,6 @@
       "event_name": "Beyond The Pale Festival 2027",
       "lat": 53.0106,
       "lng": -6.3286,
-      "crossover": ""
-    },
-    {
-      "id": "adr-2027-06-12-1",
-      "artist": "Adriatique",
-      "date": "2027-06-12",
-      "display_date": "Jun 12, 2027",
-      "city": "Toronto",
-      "country": "Canada",
-      "venue": "Port Lands",
-      "event_name": "Adriatique presents X Forever: Toronto",
-      "lat": 43.6426,
-      "lng": -79.3471,
       "crossover": ""
     },
     {
@@ -1652,6 +2019,20 @@
       "lat": 52.2297,
       "lng": 21.0122,
       "crossover": ""
+    },
+    {
+      "id": "rampa-2027-06-26",
+      "artist": "Rampa",
+      "date": "2027-06-26",
+      "end_date": "2027-06-26",
+      "display_date": "Jun 26, 2027",
+      "city": "Warsaw",
+      "country": "Poland",
+      "venue": "Kloud in",
+      "event_name": "Keinemusik: Kloud in",
+      "lat": 52.2297,
+      "lng": 21.0122,
+      "crossover": "Keinemusik"
     },
     {
       "id": "mon-2027-07-08-1",
@@ -1720,6 +2101,34 @@
       "lat": 43.65,
       "lng": -79.38,
       "crossover": ""
+    },
+    {
+      "id": "keinemusik-london-2027-08-01",
+      "artist": "Keinemusik",
+      "date": "2027-08-01",
+      "end_date": "2027-08-01",
+      "display_date": "Aug 1, 2027",
+      "city": "London",
+      "country": "United Kingdom",
+      "venue": "Finsbury Park",
+      "event_name": "&ME vs Rampa",
+      "lat": 51.5714,
+      "lng": -0.1036,
+      "crossover": "&ME, Rampa"
+    },
+    {
+      "id": "rampa-2027-08-01",
+      "artist": "Rampa",
+      "date": "2027-08-01",
+      "end_date": "2027-08-01",
+      "display_date": "Aug 1, 2027",
+      "city": "London",
+      "country": "United Kingdom",
+      "venue": "Finsbury Park",
+      "event_name": "&ME + Rampa",
+      "lat": 51.5712,
+      "lng": -0.107,
+      "crossover": "&ME"
     },
     {
       "id": "fra-2027-08-07-08",
