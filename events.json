@@ -1,6 +1,6 @@
 {
-  "last_checked": "2026-12-16T03:38:30Z",
-  "last_updated": "2026-12-16T03:38:30Z",
+  "last_checked": "2026-12-17T04:50:47Z",
+  "last_updated": "2026-12-17T04:50:47Z",
   "artists": {
     "RÜFÜS DU SOL": {
       "color": "#38BDF8",
@@ -15,12 +15,12 @@
     "Monolink": {
       "color": "#F59E0B",
       "status": "active",
-      "note": "Monolink has confirmed several 2027 appearances, including club shows in Brazil and Mexico, as well as a performance at the 10th-anniversary edition of The Unlimited Festival in France and a scheduled appearance at Pohoda Festival in Slovakia."
+      "note": "Monolink has a confirmed schedule for 2027, including club shows in Brazil and Mexico, as well as major festival appearances at The Unlimited Festival in France and Pohoda Festival in Slovakia."
     },
     "Bedouin": {
       "color": "#EC4899",
       "status": "active",
-      "note": "Bedouin is actively performing at global electronic events in 2027, with confirmed appearances at Buena Vida Beach Festival in Colombia and the 25th edition of Caprices Festival in Switzerland."
+      "note": "Bedouin is actively performing at global electronic events in 2027, with confirmed appearances at Buena Vida Beach Festival in Colombia, the Poetic Portals Immersive Arts Festival in Mexico, the BOMA Carnaval event in Brazil, and the 25th edition of Caprices Festival in Switzerland."
     },
     "WhoMadeWho": {
       "color": "#10B981",
@@ -30,17 +30,17 @@
     "ODESZA": {
       "color": "#6366F1",
       "status": "tba",
-      "note": "As of December 16, 2026, ODESZA has no officially announced tour dates, residencies, or festival appearances for 2027. Official channels and major ticketing platforms confirm there are no scheduled performances. Any listings found on third-party sites are unverified, erroneous, or appear to be placeholders."
+      "note": "As of December 17, 2026, ODESZA has no officially announced tour dates, residencies, or festival appearances for 2027. Official channels and major ticketing platforms confirm there are no scheduled performances. Any listings found on third-party sites are unverified, erroneous, or appear to be placeholders."
     },
     "Franky Rizardo": {
       "color": "#F97316",
       "status": "active",
-      "note": "Franky Rizardo is actively touring in 2027, with major festival appearances at SXM Festival and Coachella, alongside his 'More To Life' solo show series and various international club dates."
+      "note": "Franky Rizardo is actively touring in 2027, with major festival appearances at SXM Festival and Coachella, his 'More To Life' solo show series, and various international club dates including a headline show at Cardiff Castle."
     },
     "Fred again..": {
       "color": "#14B8A6",
       "status": "tba",
-      "note": "Fred again.. has no upcoming tour dates officially listed for 2027 at this time. Official channels and major ticketing platforms confirm there are currently no scheduled performances for the 2027 calendar year."
+      "note": "Fred again.. has no upcoming tour dates, residencies, or festival appearances officially listed for the 2027 calendar year. Official channels and major ticketing platforms confirm there are currently no scheduled performances for 2027."
     },
     "Adam Ten": {
       "color": "#8B5CF6",
@@ -50,7 +50,7 @@
     "PAWSA": {
       "color": "#FACC15",
       "status": "active",
-      "note": "PAWSA is actively touring globally in 2027, with headline shows in Australia and Thailand, major festival appearances at Coachella, and summer residency dates at SantAnna in Mykonos."
+      "note": "PAWSA is actively touring globally in 2027, with headline shows in Australia, major festival appearances at Coachella, and summer residency dates at SantAnna in Mykonos."
     },
     "Elderbrook": {
       "color": "#FB7185",
@@ -65,7 +65,7 @@
     "Keinemusik": {
       "color": "#A3E635",
       "status": "active",
-      "note": "Keinemusik has announced select 2027 tour dates featuring the full collective (Rampa, &ME, and Adam Port) in Rio de Janeiro and Warsaw, alongside individual member appearances in various global locations."
+      "note": "Keinemusik has announced select 2027 tour dates featuring the full collective (Rampa, &ME, and Adam Port) in Rio de Janeiro and Warsaw, alongside individual member appearances in global locations such as Tulum, Aspen, Tbilisi, and London."
     },
     "INNELLEA": {
       "color": "#22D3EE",
@@ -75,7 +75,7 @@
     "Mind Against": {
       "color": "#E879F9",
       "status": "active",
-      "note": "Mind Against has confirmed appearances in early 2027, primarily focused on festival and club dates in Uruguay and Mexico, including performances at Narbona Punta del Este and Zamna Tulum."
+      "note": "Mind Against has confirmed appearances in early 2027, primarily focused on festival and club dates in Uruguay and Mexico, including performances at Narbona Punta del Este, Zamna Tulum, and an additional appearance at an ALLMusicParties event in Tulum."
     },
     "Jan Blomqvist": {
       "color": "#38BDF8",
@@ -85,12 +85,22 @@
     "Mita Gami": {
       "color": "#A855F7",
       "status": "active",
-      "note": "Mita Gami has a series of confirmed appearances in early 2027, including festival performances in Mexico and club shows in Israel and the United States."
+      "note": "Mita Gami has a series of confirmed appearances in early 2027, including festival performances in Mexico and club shows in the United States."
     },
     "Nora En Pure": {
       "color": "#F59E0B",
       "status": "active",
-      "note": "Nora En Pure has several club shows and Purified events scheduled throughout 2027, including performances in Detroit, Washington DC, San Francisco, Austin, Cape Town, Johannesburg, and Prague."
+      "note": "Nora En Pure continues her active 2027 touring schedule, featuring a mix of headline club shows and her signature 'Purified' events across North America, South Africa, and Europe."
+    },
+    "Black Coffee": {
+      "color": "#EC4899",
+      "status": "active",
+      "note": "Black Coffee has several confirmed appearances for 2027, including his curated 'Black Coffee Weekender' in Cape Town, a performance at Zamna Tulum, and a two-night residency at the Grand Palais in Paris."
+    },
+    "Jamie xx": {
+      "color": "#10B981",
+      "status": "tba",
+      "note": "There are currently no confirmed solo tour dates or festival appearances announced for Jamie xx for the 2027 calendar year. While some third-party aggregators list dates for 'The xx' in 2027, these are not confirmed solo Jamie xx events."
     }
   },
   "events": [
@@ -125,6 +135,7 @@
       "id": "ada-2027-01-02-01",
       "artist": "Adam Ten",
       "date": "2027-01-02",
+      "end_date": "2027-01-02",
       "display_date": "Jan 2, 2027",
       "city": "Tulum",
       "country": "Mexico",
@@ -234,8 +245,8 @@
       "id": "mon-2027-01-04-1",
       "artist": "Monolink",
       "date": "2027-01-04",
-      "end_date": "2027-01-05",
-      "display_date": "Jan 4–5, 2027",
+      "end_date": "2027-01-04",
+      "display_date": "Jan 4, 2027",
       "city": "Tulum",
       "country": "Mexico",
       "venue": "Bagatelle Tulum",
@@ -255,6 +266,20 @@
       "event_name": "Hybrid DJ Set",
       "lat": -34.9623,
       "lng": -54.9068,
+      "crossover": ""
+    },
+    {
+      "id": "black-coffee-2027-01-06",
+      "artist": "Black Coffee",
+      "date": "2027-01-06",
+      "end_date": "2027-01-06",
+      "display_date": "Jan 6, 2027",
+      "city": "Tulum",
+      "country": "Mexico",
+      "venue": "Zamna Tulum",
+      "event_name": "Black Coffee at Zamna Tulum",
+      "lat": 20.2114,
+      "lng": -87.4654,
       "crossover": ""
     },
     {
@@ -517,6 +542,20 @@
       "crossover": ""
     },
     {
+      "id": "mind-against-2027-01-22",
+      "artist": "Mind Against",
+      "date": "2027-01-22",
+      "end_date": "2027-01-22",
+      "display_date": "Jan 22, 2027",
+      "city": "Tulum",
+      "country": "Mexico",
+      "venue": "TBA",
+      "event_name": "ALLMusicParties ENERO 2027",
+      "lat": 20.21,
+      "lng": -87.46,
+      "crossover": ""
+    },
+    {
       "id": "who-2027-01-22",
       "artist": "WhoMadeWho",
       "date": "2027-01-22",
@@ -573,6 +612,7 @@
       "id": "ada-2027-01-27-03",
       "artist": "Adam Ten",
       "date": "2027-01-27",
+      "end_date": "2027-01-27",
       "display_date": "Jan 27, 2027",
       "city": "Phuket",
       "country": "Thailand",
@@ -628,6 +668,7 @@
       "id": "ada-2027-02-06-04",
       "artist": "Adam Ten",
       "date": "2027-02-06",
+      "end_date": "2027-02-06",
       "display_date": "Feb 6, 2027",
       "city": "Rio de Janeiro",
       "country": "Brazil",
@@ -648,6 +689,20 @@
       "event_name": "Greenvalley Summer",
       "lat": -26.9924,
       "lng": -48.6325,
+      "crossover": ""
+    },
+    {
+      "id": "bed-2027-02-06-poetic",
+      "artist": "Bedouin",
+      "date": "2027-02-06",
+      "end_date": "2027-02-06",
+      "display_date": "Feb 6, 2027",
+      "city": "Mexico City",
+      "country": "Mexico",
+      "venue": "Ex Hacienda de San Pablo de Enmedio",
+      "event_name": "Poetic Portals Immersive Arts Festival",
+      "lat": 19.4326,
+      "lng": -99.1332,
       "crossover": ""
     },
     {
@@ -729,6 +784,20 @@
       "event_name": "BOMA presents: Carnaval 2027",
       "lat": -22.8953,
       "lng": -43.1789,
+      "crossover": ""
+    },
+    {
+      "id": "bed-2027-02-13-boma",
+      "artist": "Bedouin",
+      "date": "2027-02-13",
+      "end_date": "2027-02-13",
+      "display_date": "Feb 13, 2027",
+      "city": "Rio de Janeiro",
+      "country": "Brazil",
+      "venue": "Museu do Amanhã",
+      "event_name": "BOMA presents: Carnaval 2027 Dawn Patrol",
+      "lat": -22.9035,
+      "lng": -43.2096,
       "crossover": ""
     },
     {
@@ -825,6 +894,20 @@
       "crossover": ""
     },
     {
+      "id": "black-coffee-weekender-2027-02-26",
+      "artist": "Black Coffee",
+      "date": "2027-02-26",
+      "end_date": "2027-02-28",
+      "display_date": "Feb 26–28, 2027",
+      "city": "Cape Town",
+      "country": "South Africa",
+      "venue": "Various Venues",
+      "event_name": "Black Coffee Weekender",
+      "lat": -33.9249,
+      "lng": 18.4241,
+      "crossover": ""
+    },
+    {
       "id": "bob-moses-2027-02-26",
       "artist": "Bob Moses",
       "date": "2027-02-26",
@@ -897,6 +980,7 @@
       "id": "ada-2027-03-06-15",
       "artist": "Adam Ten",
       "date": "2027-03-06",
+      "end_date": "2027-03-06",
       "display_date": "Mar 6, 2027",
       "city": "London",
       "country": "United Kingdom",
@@ -1225,7 +1309,7 @@
       "city": "Morrison",
       "country": "United States",
       "venue": "Red Rocks Amphitheatre",
-      "event_name": "Nora En Pure / Yotto / Jan Blomqvist",
+      "event_name": "Nora En Pure presents Purified",
       "lat": 39.665,
       "lng": -105.205,
       "crossover": ""
@@ -1255,6 +1339,20 @@
       "lat": 49.4875,
       "lng": 8.466,
       "crossover": "Time Warp"
+    },
+    {
+      "id": "fra-2027-04-04-13",
+      "artist": "Franky Rizardo",
+      "date": "2027-04-04",
+      "end_date": "2027-04-04",
+      "display_date": "Apr 4, 2027",
+      "city": "Glasgow",
+      "country": "United Kingdom",
+      "venue": "OVO Hydro",
+      "event_name": "Franky Rizardo Live",
+      "lat": 55.8597,
+      "lng": -4.2875,
+      "crossover": ""
     },
     {
       "id": "adr-2027-04-09-1",
@@ -1419,6 +1517,20 @@
       "lat": 33.676,
       "lng": -116.2372,
       "crossover": "Coachella"
+    },
+    {
+      "id": "black-coffee-paris-2027-05-06",
+      "artist": "Black Coffee",
+      "date": "2027-05-06",
+      "end_date": "2027-05-07",
+      "display_date": "May 6–7, 2027",
+      "city": "Paris",
+      "country": "France",
+      "venue": "Grand Palais",
+      "event_name": "Black Coffee at Grand Palais",
+      "lat": 48.8662,
+      "lng": 2.3125,
+      "crossover": ""
     },
     {
       "id": "who-2027-05-28",
@@ -1607,6 +1719,20 @@
       "event_name": "VELD Music Festival 2027",
       "lat": 43.65,
       "lng": -79.38,
+      "crossover": ""
+    },
+    {
+      "id": "fra-2027-08-07-08",
+      "artist": "Franky Rizardo",
+      "date": "2027-08-07",
+      "end_date": "2027-08-07",
+      "display_date": "Aug 7, 2027",
+      "city": "Cardiff",
+      "country": "United Kingdom",
+      "venue": "Cardiff Castle",
+      "event_name": "Franky Rizardo at Cardiff Castle",
+      "lat": 51.4814,
+      "lng": -3.1805,
       "crossover": ""
     },
     {
