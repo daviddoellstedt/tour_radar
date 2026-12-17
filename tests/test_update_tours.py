@@ -38,35 +38,6 @@ def _make_event(**overrides):
     return base
 
 
-def test_parse_simple_yaml_artists_block_quotes_and_comments():
-    raw = """
-    # Tracked artists
-    artists:
-      - RÜFÜS DU SOL
-      - "Fred again.."
-      - 'Bob Moses'
-      - WhoMadeWho # Danish trio
-
-    other_section:
-      - Ignored Artist
-    """
-    assert update_tours._parse_simple_yaml_artists(raw) == [
-        "RÜFÜS DU SOL",
-        "Fred again..",
-        "Bob Moses",
-        "WhoMadeWho",
-    ]
-
-
-def test_parse_simple_yaml_artists_inline_list():
-    raw = 'artists: ["Adriatique", "Monolink", \'Bedouin\']'
-    assert update_tours._parse_simple_yaml_artists(raw) == [
-        "Adriatique",
-        "Monolink",
-        "Bedouin",
-    ]
-
-
 def test_load_artists_deduplicates_and_validates(tmp_path):
     cfg = tmp_path / "artists.yml"
     cfg.write_text("artists:\n  - Monolink\n  - Monolink\n  - Bedouin\n", encoding="utf-8")
@@ -179,6 +150,14 @@ def test_deduplicate_events_collapses_duplicate_coachella_weekends():
 
     deduped = update_tours.deduplicate_events([w1_a, w1_b, w2_a, w2_b])
     assert [e["date"] for e in deduped] == ["2027-04-09", "2027-04-16"]
+
+
+def test_deduplicate_events_ignores_weekend_suffix_in_event_name():
+    w1 = _make_event(id="w1", date="2027-04-09", end_date="2027-04-11", event_name="Coachella (Weekend 1)")
+    w1_day = _make_event(id="w1-day", date="2027-04-11", end_date="2027-04-11", event_name="Coachella 2027")
+    w2 = _make_event(id="w2", date="2027-04-16", end_date="2027-04-18", event_name="Coachella Weekend 2")
+    deduped = update_tours.deduplicate_events([w1, w1_day, w2])
+    assert [e["id"] for e in deduped] == ["w1", "w2"]
 
 
 def test_deduplicate_events_collapses_contained_multiday_overlap():
@@ -297,6 +276,26 @@ def test_fetch_latest_events_drops_omitted_events_after_grace_period(monkeypatch
     assert [e["id"] for e in data["events"]] == ["kept"]
 
 
+def test_fetch_latest_events_only_new_skips_known_artists(monkeypatch):
+    searched = []
+
+    def fake_fetch(**kwargs):
+        searched.append(kwargs["artist_name"])
+        return "note", [_make_event(id="mono", artist="Monolink", date="2027-08-01", source_url="https://a")], True
+
+    monkeypatch.setattr(update_tours, "genai", type("G", (), {"Client": lambda api_key: None}))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(update_tours, "fetch_artist_events", fake_fetch)
+    monkeypatch.setattr(update_tours.time, "sleep", lambda s: None)
+
+    known = _make_event(id="known", date="2027-06-01")
+    data = {"artists": {"Adriatique": {"color": "#A855F7", "note": "n"}}, "events": [known], "past_events": []}
+    data = update_tours.fetch_latest_events(data, artists=["Adriatique", "Monolink"], only_new=True)
+    assert searched == ["Monolink"]
+    assert [e["id"] for e in data["events"]] == ["known", "mono"]
+    assert "missed_runs" not in data["events"][0]
+
+
 def test_archive_past_events_year_bounds_and_multiday_cutoff():
     events = [
         _make_event(id="pre-2027", date="2026-12-30", end_date="2026-12-30"),
@@ -318,6 +317,7 @@ def test_archive_past_events_year_bounds_and_multiday_cutoff():
 def test_validate_data_catches_errors():
     artists = ["Adriatique", "ODESZA"]
     good_payload = {
+        "year": update_tours.TARGET_YEAR,
         "artists": {
             "Adriatique": {"color": "#A855F7", "status": "active", "note": "Touring in 2027."},
             "ODESZA": {"color": "#6366F1", "status": "tba", "note": "No dates announced."},
