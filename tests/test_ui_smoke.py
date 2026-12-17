@@ -85,11 +85,22 @@ def test_initial_load_no_errors_and_artists_fit_without_scrollbar(live_server_ur
         assert "SHOWS" in header_info["text"]
         assert header_info["aboveFeed"] and header_info["outsideFeed"]
 
-        # No TBA placeholder cards leak into #eventFeed
-        feed_text = page.locator("#eventFeed").inner_text()
-        assert "TBA" not in feed_text
-        assert "ODESZA" not in feed_text
-        assert "Fred again.." not in feed_text
+        # No TBA placeholder cards or TBA-status artists leak into #eventFeed
+        assert page.locator("#eventFeed .tba-card, #eventFeed .event-card.tba").count() == 0
+
+        events_data = json.loads((ROOT_DIR / "events.json").read_text(encoding="utf-8"))
+        tba_artists = {
+            name
+            for name, meta in events_data.get("artists", {}).items()
+            if meta.get("status") == "tba"
+        }
+        rendered_artists = {
+            el.strip()
+            for el in page.locator("#eventFeed .event-artist").all_inner_texts()
+        }
+        assert rendered_artists.isdisjoint(tba_artists), (
+            f"TBA artists rendered in feed: {rendered_artists & tba_artists}"
+        )
     finally:
         browser.close()
         pw.stop()
