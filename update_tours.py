@@ -23,6 +23,8 @@ ARTIST_CANDIDATE_PATHS = ("artists.yml", "artists.yaml")
 EVENTS_PATH = "events.json"
 GEOCODE_CACHE = {}
 PER_ARTIST_DELAY_SEC = 1.5
+# Drop an event once successful searches have omitted it this many runs in a row.
+MAX_MISSED_RUNS = 2
 
 DEFAULT_COLORS = [
     "#38BDF8",
@@ -235,7 +237,7 @@ def merge_event_records(existing, incoming):
 
     # Prefer incoming text fields when present and non-empty, except keep existing ID
     # so IDs remain stable across monthly runs.
-    for field in ("artist", "country", "venue", "event_name"):
+    for field in ("artist", "country", "venue", "event_name", "source_url"):
         inc_val = incoming.get(field)
         if inc_val not in (None, "") and not merged.get(field):
             merged[field] = inc_val
@@ -269,6 +271,10 @@ def merge_event_records(existing, incoming):
     # Keep existing id unless missing.
     if not merged.get("id") and incoming.get("id"):
         merged["id"] = incoming["id"]
+
+    # Seen by either record this run means not missed.
+    if not incoming.get("missed_runs"):
+        merged.pop("missed_runs", None)
 
     return merged
 
@@ -367,12 +373,13 @@ def fetch_artist_events(client, artist_name, existing_meta, existing_artist_even
 Today's date is {today_str}. This radar tracks strictly 2027 tour dates ({cutoff_start} through {TARGET_YEAR_END}).
 Search the web thoroughly (official website, Resident Advisor, Songkick, Bandsintown, Ticketmaster, and festival lineups) for ALL currently announced upcoming 2027 tour dates, club shows, residencies, and festival appearances between {cutoff_start} and {TARGET_YEAR_END} for the electronic/live music artist: "{artist_name}".
 
-Here is the existing 2027 state for "{artist_name}":
+Here are the events currently listed for "{artist_name}" (they may be outdated or wrong):
 {json.dumps({"meta": existing_meta, "events": existing_artist_events}, ensure_ascii=False)}
 
 Instructions:
 1. Include ONLY 2027 events for "{artist_name}" with dates between "{cutoff_start}" and "{TARGET_YEAR_END}". Exclude all 2026 dates and any dates earlier than "{cutoff_start}".
-2. Keep all valid existing 2027 events above unless officially canceled, and add every newly announced 2027 show or festival appearance found.
+2. Re-verify each listed event and include it only if you find it currently announced; add every newly announced 2027 show or festival appearance found.
+2a. Every event MUST include "source_url": the URL of a page confirming that specific show. Omit any event you cannot source.
 3. Provide a concise "note" summarizing "{artist_name}"'s 2027 tour status (e.g., headline tour, residencies, key festivals, or monitoring if none announced yet).
 4. For multi-day festival appearances, include "end_date" in "YYYY-MM-DD" format alongside "date" (start date in "YYYY-MM-DD") and human-readable "display_date" (e.g., "Mar 17–21, 2027").
 5. Return ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
@@ -391,7 +398,8 @@ Instructions:
       "event_name": "Event or Tour Name",
       "lat": 0.0,
       "lng": 0.0,
-      "crossover": ""
+      "crossover": "",
+      "source_url": "https://..."
     }}
   ]
 }}
@@ -413,10 +421,14 @@ Instructions:
             if not match:
                 raise ValueError(f"Non-JSON response for {artist_name}: {raw_text[:200]}")
             parsed = json.loads(match.group(0))
-            events = parsed.get("events", [])
+            events = [
+                ev for ev in parsed.get("events", [])
+                if str(ev.get("source_url", "")).startswith(("http://", "https://"))
+            ]
             for ev in events:
                 ev["artist"] = artist_name
-            return parsed.get("note", ""), events
+                ev.pop("missed_runs", None)
+            return parsed.get("note", ""), events, True
         except Exception as exc:
             err_str = str(exc)
             is_rate_limit = "429" in err_str or "RESOURCE_EXHAUSTED" in err_str
@@ -426,7 +438,7 @@ Instructions:
                 time.sleep(backoff)
             else:
                 print(f"[{artist_name}] Warning: keeping existing events after {max_attempts} attempts ({err_str[:120]}).")
-                return existing_meta.get("note", ""), existing_artist_events
+                return existing_meta.get("note", ""), [], False
 
 
 def fetch_latest_events(current_data, artists=None):
@@ -454,13 +466,14 @@ def fetch_latest_events(current_data, artists=None):
 
     raw_events = []
     parsed_notes = {}
+    carried_events = []
 
     for idx, artist_name in enumerate(artists):
         artist_existing_events = [
             ev for ev in existing_events if ev.get("artist") == artist_name
         ]
         artist_existing_meta = existing_artists.get(artist_name, {})
-        note, found_events = fetch_artist_events(
+        note, found_events, ok = fetch_artist_events(
             client=client,
             artist_name=artist_name,
             existing_meta=artist_existing_meta,
@@ -470,6 +483,12 @@ def fetch_latest_events(current_data, artists=None):
         )
         parsed_notes[artist_name] = note
         raw_events.extend(found_events)
+        # Count a miss on every existing event; merging with a fresh match clears it.
+        for ev in artist_existing_events:
+            ev = dict(ev)
+            if ok:
+                ev["missed_runs"] = ev.get("missed_runs", 0) + 1
+            carried_events.append(ev)
         print(f"Searched {artist_name}: {len(found_events)} event(s) returned.")
         if idx < len(artists) - 1:
             time.sleep(PER_ARTIST_DELAY_SEC)
@@ -492,7 +511,10 @@ def fetch_latest_events(current_data, artists=None):
             hydrated_events.append(ev)
 
     # Merge existing + newly fetched events using semantic deduplication, then archive past shows
-    combined_for_check = deduplicate_events(existing_events + hydrated_events)
+    combined_for_check = [
+        ev for ev in deduplicate_events(carried_events + hydrated_events)
+        if ev.get("missed_runs", 0) < MAX_MISSED_RUNS
+    ]
     upcoming_events, past_events = archive_past_events(
         combined_for_check,
         current_data.get("past_events", []),
