@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Global Tour Radar 2027</title>
+  <title>Global Tour Radar</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
@@ -437,7 +437,7 @@
   <header>
     <div class="brand">
       <div class="pulse-dot"></div>
-      <h1>Global Tour Radar 2027</h1>
+      <h1 id="appTitle">Global Tour Radar</h1>
       <span id="statusBadge" class="status-badge">Loading feed…</span>
     </div>
     <div class="top-controls">
@@ -469,13 +469,13 @@
         <div class="date-range-row">
           <div class="date-field">
             <label for="dateFrom">From</label>
-            <input type="date" id="dateFrom" class="date-input" value="2027-01-01" />
+            <input type="date" id="dateFrom" class="date-input" />
           </div>
           <div class="date-field">
             <label for="dateTo">To</label>
-            <input type="date" id="dateTo" class="date-input" value="2027-12-31" />
+            <input type="date" id="dateTo" class="date-input" />
           </div>
-          <button type="button" id="resetDatesBtn" class="reset-dates-btn hidden" title="Reset to Jan 1, 2027 – Dec 31, 2027">Reset</button>
+          <button type="button" id="resetDatesBtn" class="reset-dates-btn hidden">Reset</button>
         </div>
       </div>
 
@@ -493,152 +493,12 @@
   </div>
 
   <script>
-    const DEFAULT_FROM = "2027-01-01";
-    const DEFAULT_TO = "2027-12-31";
+    // Set from events.json's "year" in loadData().
+    let DEFAULT_FROM = "";
+    let DEFAULT_TO = "";
     const WORLD_TILE_BOUNDS = [[-85.0511, -180], [85.0511, 180]];
 
-    const EMBEDDED_DATA = {
-      "last_checked": "2026-12-16T03:38:30Z",
-      "last_updated": "2026-12-16T03:38:30Z",
-      "artists": {
-        "RÜFÜS DU SOL": { "color": "#38BDF8", "status": "active", "note": "RÜFÜS DU SOL has one confirmed event scheduled for early 2027." },
-        "Adriatique": { "color": "#A855F7", "status": "active", "note": "Actively touring throughout 2027 across North America, South America, and Europe." },
-        "Monolink": { "color": "#F59E0B", "status": "active", "note": "Confirmed 2027 appearances in Brazil, Mexico, France, and Slovakia." },
-        "Bedouin": { "color": "#EC4899", "status": "active", "note": "Confirmed appearances at Buena Vida Beach Festival and Caprices Festival 2027." },
-        "WhoMadeWho": { "color": "#10B981", "status": "active", "note": "Active 2027 touring schedule across North America, South America, Europe, and Australia." },
-        "ODESZA": { "color": "#6366F1", "status": "tba", "note": "No officially announced tour dates for 2027 at this time." },
-        "Franky Rizardo": { "color": "#F97316", "status": "active", "note": "Actively touring in 2027 including SXM Festival, Coachella, and More To Life." },
-        "Fred again..": { "color": "#14B8A6", "status": "tba", "note": "No upcoming tour dates officially listed for 2027 at this time." },
-        "Adam Ten": { "color": "#8B5CF6", "status": "active", "note": "Confirmed appearances in Mexico, Thailand, Brazil, UK, and Coachella." },
-        "PAWSA": { "color": "#FACC15", "status": "active", "note": "Headline shows in Australia and Thailand, Coachella, and SantAnna Mykonos." },
-        "Elderbrook": { "color": "#FB7185", "status": "active", "note": "Heart on a Wire North American Tour plus international festivals." },
-        "Bob Moses": { "color": "#A3E635", "status": "active", "note": "Club sets and festival appearances across North and South America." },
-        "Keinemusik": { "color": "#A3E635", "status": "active", "note": "2027 tour dates in Rio de Janeiro and Warsaw." },
-        "INNELLEA": { "color": "#22D3EE", "status": "active", "note": "Early 2027 club appearances in Argentina, Spain, and Brazil." },
-        "Mind Against": { "color": "#E879F9", "status": "active", "note": "Early 2027 dates in Uruguay and Mexico." },
-        "Jan Blomqvist": { "color": "#38BDF8", "status": "active", "note": "2027 dates in Bali, Milan, and Red Rocks Amphitheatre." },
-        "Mita Gami": { "color": "#A855F7", "status": "active", "note": "Early 2027 appearances in Mexico, Israel, and the US." },
-        "Nora En Pure": { "color": "#F59E0B", "status": "active", "note": "Club shows and Purified events across North America, South Africa, and Europe." }
-      },
-      "events": [
-        { "id": "eld-2027-01-01-22", "artist": "Elderbrook", "date": "2027-01-01", "display_date": "Jan 1, 2027", "city": "Sydney", "country": "Australia", "venue": "Domain", "event_name": "Field Day 2027", "lat": -33.868, "lng": 151.2153, "crossover": "" },
-        { "id": "nora-en-pure-2027-01-01", "artist": "Nora En Pure", "date": "2027-01-01", "end_date": "2027-01-01", "display_date": "Jan 1, 2027", "city": "Detroit", "country": "United States", "venue": "Russell Industrial Center", "event_name": "Nora En Pure: New Year's Day", "lat": 42.366, "lng": -83.055, "crossover": "" },
-        { "id": "ada-2027-01-02-01", "artist": "Adam Ten", "date": "2027-01-02", "display_date": "Jan 2, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "Amnesia 50 Years World Tour", "lat": 20.2114, "lng": -87.4654, "crossover": "" },
-        { "id": "mon-2027-01-02-6", "artist": "Monolink", "date": "2027-01-02", "end_date": "2027-01-02", "display_date": "Jan 2, 2027", "city": "Florianópolis", "country": "Brazil", "venue": "P12 Beach Club", "event_name": "Monolink Summer Tour", "lat": -27.5973, "lng": -48.5496, "crossover": "" },
-        { "id": "adr-2027-01-03-1", "artist": "Adriatique", "date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "Punta del Este", "country": "Uruguay", "venue": "Museo Atchugarry", "event_name": "Adriatique x Arcana", "lat": -34.9033, "lng": -54.9543, "crossover": "" },
-        { "id": "fra-2027-01-03-01", "artist": "Franky Rizardo", "date": "2027-01-03", "end_date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "Buenos Aires", "country": "Argentina", "venue": "Mute, Club de Mar", "event_name": "Franky Rizardo ft MUTE", "lat": -38.0172, "lng": -57.5489, "crossover": "" },
-        { "id": "mind-against-2027-01-03", "artist": "Mind Against", "date": "2027-01-03", "end_date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "Punta del Este", "country": "Uruguay", "venue": "Narbona Punta del Este", "event_name": "Artbat - Mind Against - Mariano Mellino & PLASTIK FUNK x Endless Sound", "lat": -34.96, "lng": -54.94, "crossover": "" },
-        { "id": "nora-en-pure-2027-01-03", "artist": "Nora En Pure", "date": "2027-01-03", "end_date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "San Francisco", "country": "United States", "venue": "The Midway", "event_name": "Nora En Pure", "lat": 37.751, "lng": -122.387, "crossover": "" },
-        { "id": "rüf-2027-01-03-0", "artist": "RÜFÜS DU SOL", "date": "2027-01-03", "end_date": "2027-01-03", "display_date": "Jan 3, 2027", "city": "San Francisco, CA", "country": "United States", "venue": "Pier 80 Warehouse", "event_name": "RÜFÜS DU SOL [DJ SET]", "lat": 37.7879, "lng": -122.4075, "crossover": "" },
-        { "id": "ada-2027-01-04-02", "artist": "Adam Ten", "date": "2027-01-04", "display_date": "Jan 4, 2027", "city": "Tulum", "country": "Mexico", "venue": "Be Destination Tulum", "event_name": "Be Destination Tulum 17th Anniversary", "lat": 20.2114, "lng": -87.4654, "crossover": "" },
-        { "id": "mon-2027-01-04-1", "artist": "Monolink", "date": "2027-01-04", "end_date": "2027-01-05", "display_date": "Jan 4–5, 2027", "city": "Tulum", "country": "Mexico", "venue": "Bagatelle Tulum", "event_name": "Monolink at Bagatelle Tulum", "lat": 20.2114, "lng": -87.4654, "crossover": "" },
-        { "id": "who-2027-01-04", "artist": "WhoMadeWho", "date": "2027-01-04", "display_date": "Jan 4, 2027", "city": "Punta del Este", "country": "Uruguay", "venue": "Casablanca Beach Club", "event_name": "Hybrid DJ Set", "lat": -34.9623, "lng": -54.9068, "crossover": "" },
-        { "id": "bob-moses-2027-01-06", "artist": "Bob Moses", "date": "2027-01-06", "end_date": "2027-01-06", "display_date": "Jan 6, 2027", "city": "Punta del Este", "country": "Uruguay", "venue": "The Grand Hotel", "event_name": "Bob Moses", "lat": -34.96, "lng": -54.94, "crossover": "" },
-        { "id": "jan-blomqvist-2027-01-06", "artist": "Jan Blomqvist", "date": "2027-01-06", "end_date": "2027-01-06", "display_date": "Jan 6, 2027", "city": "Denpasar", "country": "Indonesia", "venue": "Zumana Bali", "event_name": "Jan Blomqvist at Zumana Bali", "lat": -8.7392, "lng": 115.1709, "crossover": "" },
-        { "id": "innellea-2027-01-07", "artist": "INNELLEA", "date": "2027-01-07", "end_date": "2027-01-07", "display_date": "Jan 7, 2027", "city": "Mar del Plata", "country": "Argentina", "venue": "Mute, Club de Mar", "event_name": "Innellea - MUTE", "lat": -38.07, "lng": -57.53, "crossover": "" },
-        { "id": "adr-2027-01-08-1", "artist": "Adriatique", "date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "Adriatique present X Tulum", "lat": 20.2145, "lng": -87.4632, "crossover": "X Tulum" },
-        { "id": "bed-2027-01-08-8", "artist": "Bedouin", "date": "2027-01-08", "end_date": "2027-01-10", "display_date": "Jan 8–10, 2027", "city": "Cartagena", "country": "Colombia", "venue": "Punta Canoa", "event_name": "Buena Vida Beach Festival 2027", "lat": 10.4266, "lng": -75.5442, "crossover": "" },
-        { "id": "mind-against-2027-01-08", "artist": "Mind Against", "date": "2027-01-08", "end_date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "Adriatique presents X Tulum", "lat": 20.21, "lng": -87.46, "crossover": "" },
-        { "id": "nora-en-pure-2027-01-08", "artist": "Nora En Pure", "date": "2027-01-08", "end_date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Washington DC", "country": "United States", "venue": "Echostage", "event_name": "Nora En Pure with Eli & Fur, Motives [360°]", "lat": 38.913, "lng": -76.983, "crossover": "" },
-        { "id": "who-2027-01-08-2", "artist": "WhoMadeWho", "date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "Adriatique present X Tulum", "lat": 20.2145, "lng": -87.4632, "crossover": "X Tulum" },
-        { "id": "who-2027-01-08", "artist": "WhoMadeWho", "date": "2027-01-08", "display_date": "Jan 8, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna Tulum", "event_name": "Adriatique present X Tulum", "lat": 20.2145, "lng": -87.4632, "crossover": "X Tulum" },
-        { "id": "bob-moses-2027-01-09-a", "artist": "Bob Moses", "date": "2027-01-09", "end_date": "2027-01-09", "display_date": "Jan 9, 2027", "city": "Florianópolis", "country": "Brazil", "venue": "Infnty Festival", "event_name": "Infnty Festival", "lat": -27.59, "lng": -48.54, "crossover": "" },
-        { "id": "bob-moses-2027-01-09-b", "artist": "Bob Moses", "date": "2027-01-09", "end_date": "2027-01-09", "display_date": "Jan 9, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Templo", "event_name": "Bob Moses", "lat": -22.9, "lng": -43.17, "crossover": "" },
-        { "id": "mita-gami-2027-01-09", "artist": "Mita Gami", "date": "2027-01-09", "end_date": "2027-01-09", "display_date": "Jan 9, 2027", "city": "Playa del Carmen", "country": "Mexico", "venue": "Tulum Jungle", "event_name": "Day Zero Tulum", "lat": 20.6283, "lng": -87.0739, "crossover": "" },
-        { "id": "paw-2027-01-09-18", "artist": "PAWSA", "date": "2027-01-09", "display_date": "Jan 9, 2027", "city": "Khok Kloi", "country": "Thailand", "venue": "Baba Beach Club", "event_name": "PAWSA Thailand Tour", "lat": 8.2774, "lng": 98.3075, "crossover": "" },
-        { "id": "who-2027-01-09", "artist": "WhoMadeWho", "date": "2027-01-09", "display_date": "Jan 9, 2027", "city": "Punta Canoa", "country": "Colombia", "venue": "Buena Vida Beach", "event_name": "Hybrid DJ Set", "lat": 10.5333, "lng": -75.5333, "crossover": "" },
-        { "id": "who-2027-01-10", "artist": "WhoMadeWho", "date": "2027-01-10", "display_date": "Jan 10, 2027", "city": "Manizales", "country": "Colombia", "venue": "Origins", "event_name": "Hybrid DJ Set", "lat": 5.0689, "lng": -75.5174, "crossover": "" },
-        { "id": "mita-gami-2027-01-14", "artist": "Mita Gami", "date": "2027-01-14", "end_date": "2027-01-15", "display_date": "Jan 14–15, 2027", "city": "Tel Aviv", "country": "Israel", "venue": "State of Music", "event_name": "WHAT THEM GIRLS LIKE Presents: MITA GAMI", "lat": 32.0853, "lng": 34.7818, "crossover": "" },
-        { "id": "nora-en-pure-2027-01-15", "artist": "Nora En Pure", "date": "2027-01-15", "end_date": "2027-01-15", "display_date": "Jan 15, 2027", "city": "Cuauhtémoc", "country": "Mexico", "venue": "Mesones 129", "event_name": "Nora En Pure", "lat": 19.432, "lng": -99.133, "crossover": "" },
-        { "id": "eld-2027-01-22-ny", "artist": "Elderbrook", "date": "2027-01-22", "display_date": "Jan 22, 2027", "city": "New York", "country": "United States", "venue": "Rough Trade NYC", "event_name": "DJ Set", "lat": 40.7128, "lng": -74.006, "crossover": "" },
-        { "id": "jan-blomqvist-2027-01-22", "artist": "Jan Blomqvist", "date": "2027-01-22", "end_date": "2027-01-22", "display_date": "Jan 22, 2027", "city": "Milan", "country": "Italy", "venue": "Magazzini Generali", "event_name": "Jan Blomqvist at Magazzini Generali", "lat": 45.4485, "lng": 9.2065, "crossover": "" },
-        { "id": "who-2027-01-22", "artist": "WhoMadeWho", "date": "2027-01-22", "display_date": "Jan 22, 2027", "city": "Kitzbühel", "country": "Austria", "venue": "Rosi's Sonnbergstuben", "event_name": "Hybrid DJ Set", "lat": 47.4453, "lng": 12.3914, "crossover": "" },
-        { "id": "nora-en-pure-2027-01-23", "artist": "Nora En Pure", "date": "2027-01-23", "end_date": "2027-01-23", "display_date": "Jan 23, 2027", "city": "Austin", "country": "United States", "venue": "The Concourse Project", "event_name": "Nora En Pure", "lat": 30.207, "lng": -97.683, "crossover": "" },
-        { "id": "paw-2027-01-23-19", "artist": "PAWSA", "date": "2027-01-23", "display_date": "Jan 23, 2027", "city": "Melbourne", "country": "Australia", "venue": "Sidney Myer Music Bowl", "event_name": "Circoloco Melbourne", "lat": -37.8233, "lng": 144.9747, "crossover": "" },
-        { "id": "paw-2027-01-25-20", "artist": "PAWSA", "date": "2027-01-25", "display_date": "Jan 25, 2027", "city": "Moore Park", "country": "Australia", "venue": "Hordern Pavilion", "event_name": "PAWSA Headline Show", "lat": -33.8915, "lng": 151.2217, "crossover": "" },
-        { "id": "ada-2027-01-27-03", "artist": "Adam Ten", "date": "2027-01-27", "display_date": "Jan 27, 2027", "city": "Phuket", "country": "Thailand", "venue": "Café del Mar Phuket", "event_name": "Adam Ten at Café del Mar Phuket", "lat": 7.9489, "lng": 98.2754, "crossover": "" },
-        { "id": "fra-2027-01-30-02", "artist": "Franky Rizardo", "date": "2027-01-30", "end_date": "2027-01-30", "display_date": "Jan 30, 2027", "city": "Amsterdam", "country": "Netherlands", "venue": "Ziggo Dome", "event_name": "More To Life", "lat": 52.3139, "lng": 4.9394, "crossover": "" },
-        { "id": "innellea-2027-01-30", "artist": "INNELLEA", "date": "2027-01-30", "end_date": "2027-01-30", "display_date": "Jan 30, 2027", "city": "Madrid", "country": "Spain", "venue": "Live Las Ventas", "event_name": "Hivernacle Pop Up Club Madrid", "lat": 40.43, "lng": -3.66, "crossover": "" },
-        { "id": "fra-2027-01-31-03", "artist": "Franky Rizardo", "date": "2027-01-31", "end_date": "2027-01-31", "display_date": "Jan 31, 2027", "city": "Amsterdam", "country": "Netherlands", "venue": "Ziggo Dome", "event_name": "More To Life", "lat": 52.3139, "lng": 4.9394, "crossover": "" },
-        { "id": "ada-2027-02-06-04", "artist": "Adam Ten", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA presents: Carnaval 2027", "lat": -22.8953, "lng": -43.1789, "crossover": "" },
-        { "id": "adr-2027-02-06-1", "artist": "Adriatique", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Balneário Camboriú", "country": "Brazil", "venue": "Greenvalley", "event_name": "Greenvalley Summer", "lat": -26.9924, "lng": -48.6325, "crossover": "" },
-        { "id": "bob-moses-2027-02-06", "artist": "Bob Moses", "date": "2027-02-06", "end_date": "2027-02-07", "display_date": "Feb 6–7, 2027", "city": "West Palm Beach", "country": "United States", "venue": "Various Venues", "event_name": "Palm Tree Music Festival West Palm Beach 2027", "lat": 26.71, "lng": -80.05, "crossover": "" },
-        { "id": "who-2027-02-06", "artist": "WhoMadeWho", "date": "2027-02-06", "display_date": "Feb 6, 2027", "city": "Los Angeles", "country": "United States", "venue": "Re:Frame Indoor", "event_name": "Hybrid DJ Set", "lat": 34.0522, "lng": -118.2437, "crossover": "" },
-        { "id": "adr-2027-02-07-1", "artist": "Adriatique", "date": "2027-02-07", "display_date": "Feb 7, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA presents: Carnaval 2027", "lat": -22.8953, "lng": -43.1797, "crossover": "" },
-        { "id": "who-2027-02-07", "artist": "WhoMadeWho", "date": "2027-02-07", "display_date": "Feb 7, 2027", "city": "San Diego", "country": "United States", "venue": "Beach House", "event_name": "Hybrid DJ Set", "lat": 32.7157, "lng": -117.1611, "crossover": "" },
-        { "id": "innellea-2027-02-08", "artist": "INNELLEA", "date": "2027-02-08", "end_date": "2027-02-08", "display_date": "Feb 8, 2027", "city": "Valinhos", "country": "Brazil", "venue": "Laroc Club", "event_name": "Innellea at Laroc Club", "lat": -22.97, "lng": -46.99, "crossover": "" },
-        { "id": "fra-2027-02-12-04", "artist": "Franky Rizardo", "date": "2027-02-12", "end_date": "2027-02-12", "display_date": "Feb 12, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Museu do Amanhã", "event_name": "BOMA presents: Carnaval 2027", "lat": -22.8953, "lng": -43.1789, "crossover": "" },
-        { "id": "who-2027-02-13-9", "artist": "WhoMadeWho", "date": "2027-02-13", "display_date": "Feb 13, 2027", "city": "Aspen, CO", "country": "United States", "venue": "The Snow Lodge", "event_name": "WhoMadeWho Live", "lat": 39.1911, "lng": -106.8236, "crossover": "" },
-        { "id": "who-2027-02-13", "artist": "WhoMadeWho", "date": "2027-02-13", "display_date": "Feb 13, 2027", "city": "Aspen", "country": "United States", "venue": "The Snow Lodge", "event_name": "WhoMadeWho Live", "lat": 39.1911, "lng": -106.8236, "crossover": "" },
-        { "id": "adr-2027-02-20-3", "artist": "Adriatique", "date": "2027-02-20", "display_date": "Feb 20, 2027", "city": "Austin, TX", "country": "United States", "venue": "The Concourse Project", "event_name": "Adriatique Tour", "lat": 30.1804, "lng": -97.6865, "crossover": "" },
-        { "id": "fra-2027-02-20-05", "artist": "Franky Rizardo", "date": "2027-02-20", "end_date": "2027-02-20", "display_date": "Feb 20, 2027", "city": "Bali", "country": "Indonesia", "venue": "Savaya Bali", "event_name": "Franky Rizardo at Savaya Bali", "lat": -8.8275, "lng": 115.0925, "crossover": "" },
-        { "id": "who-2027-02-20", "artist": "WhoMadeWho", "date": "2027-02-20", "display_date": "Feb 20, 2027", "city": "Brooklyn", "country": "United States", "venue": "Unveiled", "event_name": "Hybrid DJ Set", "lat": 40.6782, "lng": -73.9442, "crossover": "" },
-        { "id": "who-2027-02-21", "artist": "WhoMadeWho", "date": "2027-02-21", "display_date": "Feb 21, 2027", "city": "Mexico City", "country": "Mexico", "venue": "EDC Mexico", "event_name": "Hybrid DJ Set", "lat": 19.4326, "lng": -99.1332, "crossover": "EDC Mexico" },
-        { "id": "mita-gami-2027-02-25", "artist": "Mita Gami", "date": "2027-02-25", "end_date": "2027-02-25", "display_date": "Feb 25, 2027", "city": "Aspen", "country": "United States", "venue": "The Snow Lodge", "event_name": "The Jade Room x Caviar Kaspia: Mita Gami", "lat": 39.1911, "lng": -106.8175, "crossover": "" },
-        { "id": "bob-moses-2027-02-26", "artist": "Bob Moses", "date": "2027-02-26", "end_date": "2027-02-26", "display_date": "Feb 26, 2027", "city": "Seattle", "country": "United States", "venue": "The Shop Club", "event_name": "Bob Moses (Club Set)", "lat": 47.58, "lng": -122.33, "crossover": "" },
-        { "id": "mita-gami-2027-02-26", "artist": "Mita Gami", "date": "2027-02-26", "end_date": "2027-02-26", "display_date": "Feb 26, 2027", "city": "Brooklyn", "country": "United States", "venue": "99 Scott", "event_name": "Mita Gami at 99 Scott", "lat": 40.7075, "lng": -73.9258, "crossover": "" },
-        { "id": "who-2027-02-26", "artist": "WhoMadeWho", "date": "2027-02-26", "display_date": "Feb 26, 2027", "city": "Zaandam", "country": "Netherlands", "venue": "HEMKADE 48", "event_name": "WMW All Night Long", "lat": 52.442, "lng": 4.833, "crossover": "" },
-        { "id": "bob-moses-2027-02-27", "artist": "Bob Moses", "date": "2027-02-27", "end_date": "2027-02-27", "display_date": "Feb 27, 2027", "city": "Portland", "country": "United States", "venue": "REALM PDX", "event_name": "Bob Moses", "lat": 45.51, "lng": -122.65, "crossover": "" },
-        { "id": "bob-moses-2027-03-05", "artist": "Bob Moses", "date": "2027-03-05", "end_date": "2027-03-05", "display_date": "Mar 5, 2027", "city": "South Lake Tahoe", "country": "United States", "venue": "Heavenly Mountain Resort", "event_name": "Bob Moses", "lat": 38.93, "lng": -119.94, "crossover": "" },
-        { "id": "ada-2027-03-06-15", "artist": "Adam Ten", "date": "2027-03-06", "display_date": "Mar 6, 2027", "city": "London", "country": "United Kingdom", "venue": "Roundhouse", "event_name": "Labyrinth presents: Adam Ten Open to Close", "lat": 51.5439, "lng": -0.153, "crossover": "" },
-        { "id": "keinemusik-rio-2027-03-06", "artist": "Keinemusik", "date": "2027-03-06", "end_date": "2027-03-06", "display_date": "Mar 6, 2027", "city": "Rio de Janeiro", "country": "Brazil", "venue": "Marina da Glória", "event_name": "Kloud in", "lat": -22.9139, "lng": -43.1729, "crossover": "" },
-        { "id": "bed-2027-03-12-caprices", "artist": "Bedouin", "date": "2027-03-12", "end_date": "2027-03-21", "display_date": "Mar 12–21, 2027", "city": "Gstaad", "country": "Switzerland", "venue": "Eggli Site", "event_name": "Caprices Festival 2027 - 25th Edition", "lat": 46.4763, "lng": 7.2853, "crossover": "" },
-        { "id": "bob-moses-2027-03-12", "artist": "Bob Moses", "date": "2027-03-12", "end_date": "2027-03-12", "display_date": "Mar 12, 2027", "city": "Phoenix", "country": "United States", "venue": "Walter Where?House", "event_name": "Bob Moses", "lat": 33.44, "lng": -112.07, "crossover": "" },
-        { "id": "nora-en-pure-2027-03-12", "artist": "Nora En Pure", "date": "2027-03-12", "end_date": "2027-03-12", "display_date": "Mar 12, 2027", "city": "Cape Town", "country": "South Africa", "venue": "Cabo Beach Club", "event_name": "Purified, Cape Town", "lat": -33.903, "lng": 18.411, "crossover": "" },
-        { "id": "bob-moses-2027-03-13", "artist": "Bob Moses", "date": "2027-03-13", "end_date": "2027-03-13", "display_date": "Mar 13, 2027", "city": "Los Angeles", "country": "United States", "venue": "Ace Mission Studios", "event_name": "Bob Moses (Club Set) All Night Long", "lat": 34.04, "lng": -118.22, "crossover": "" },
-        { "id": "nora-en-pure-2027-03-13", "artist": "Nora En Pure", "date": "2027-03-13", "end_date": "2027-03-13", "display_date": "Mar 13, 2027", "city": "Johannesburg", "country": "South Africa", "venue": "Huddle Park Golf & Recreation", "event_name": "Purified, Johannesburg", "lat": -26.155, "lng": 28.105, "crossover": "" },
-        { "id": "fra-2027-03-17-10", "artist": "Franky Rizardo", "date": "2027-03-17", "end_date": "2027-03-21", "display_date": "Mar 17–21, 2027", "city": "St. Martin", "country": "France", "venue": "Happy Bay Beach", "event_name": "SXM Festival 10th Year Anniversary", "lat": 18.0814, "lng": -63.0467, "crossover": "" },
-        { "id": "eld-2027-03-18-23", "artist": "Elderbrook", "date": "2027-03-18", "display_date": "Mar 18, 2027", "city": "Ottawa, ON", "country": "Canada", "venue": "History Ottawa", "event_name": "Heart on a Wire Tour", "lat": 45.426, "lng": -75.6933, "crossover": "" },
-        { "id": "eld-2027-03-19-24", "artist": "Elderbrook", "date": "2027-03-19", "display_date": "Mar 19, 2027", "city": "Montreal, QC", "country": "Canada", "venue": "MTELUS", "event_name": "Heart on a Wire Tour", "lat": 45.5106, "lng": -73.5634, "crossover": "" },
-        { "id": "eld-2027-03-20-24", "artist": "Elderbrook", "date": "2027-03-20", "display_date": "Mar 20, 2027", "city": "Montreal, QC", "country": "Canada", "venue": "MTELUS", "event_name": "Heart on a Wire Tour", "lat": 45.5106, "lng": -73.5634, "crossover": "" },
-        { "id": "eld-2027-03-23-vt", "artist": "Elderbrook", "date": "2027-03-23", "display_date": "Mar 23, 2027", "city": "South Burlington, VT", "country": "United States", "venue": "Higher Ground Ballroom", "event_name": "Heart on a Wire Tour", "lat": 44.4667, "lng": -73.1714, "crossover": "" },
-        { "id": "eld-2027-03-24-me", "artist": "Elderbrook", "date": "2027-03-24", "display_date": "Mar 24, 2027", "city": "Portland, ME", "country": "United States", "venue": "State Theatre", "event_name": "Heart on a Wire Tour", "lat": 43.6591, "lng": -70.2568, "crossover": "" },
-        { "id": "eld-2027-03-25-ma", "artist": "Elderbrook", "date": "2027-03-25", "display_date": "Mar 25, 2027", "city": "Boston, MA", "country": "United States", "venue": "Roadrunner", "event_name": "Heart on a Wire Tour", "lat": 42.3554, "lng": -71.1316, "crossover": "" },
-        { "id": "mon-2027-03-25-7", "artist": "Monolink", "date": "2027-03-25", "end_date": "2027-03-29", "display_date": "Mar 25–29, 2027", "city": "Chamonix-Mont-Blanc", "country": "France", "venue": "Various Venues", "event_name": "The Unlimited Festival — 10 Years", "lat": 45.9231, "lng": 6.87, "crossover": "" },
-        { "id": "eld-2027-03-26-pa", "artist": "Elderbrook", "date": "2027-03-26", "display_date": "Mar 26, 2027", "city": "Philadelphia, PA", "country": "United States", "venue": "The Fillmore", "event_name": "Heart on a Wire Tour", "lat": 39.9675, "lng": -75.1336, "crossover": "" },
-        { "id": "eld-2027-03-27-dc", "artist": "Elderbrook", "date": "2027-03-27", "display_date": "Mar 27, 2027", "city": "Washington, DC", "country": "United States", "venue": "BERHTA", "event_name": "Heart on a Wire Tour", "lat": 38.9072, "lng": -77.0369, "crossover": "" },
-        { "id": "eld-2027-03-30-in", "artist": "Elderbrook", "date": "2027-03-30", "display_date": "Mar 30, 2027", "city": "Indianapolis, IN", "country": "United States", "venue": "Deluxe at Old National Centre", "event_name": "Heart on a Wire Tour", "lat": 39.7797, "lng": -86.1537, "crossover": "" },
-        { "id": "eld-2027-03-31-ar", "artist": "Elderbrook", "date": "2027-03-31", "display_date": "Mar 31, 2027", "city": "Fayetteville, AR", "country": "United States", "venue": "Ozark Music Hall", "event_name": "Heart on a Wire Tour", "lat": 36.0822, "lng": -94.1719, "crossover": "" },
-        { "id": "bed-2027-04-01-caprices", "artist": "Bedouin", "date": "2027-04-01", "end_date": "2027-04-30", "display_date": "Apr 2027", "city": "Crans-Montana", "country": "Switzerland", "venue": "Various Venues", "event_name": "Caprices Festival 2027 - 25th Edition", "lat": 46.3145, "lng": 7.4812, "crossover": "" },
-        { "id": "eld-2027-04-01-mo", "artist": "Elderbrook", "date": "2027-04-01", "display_date": "Apr 1, 2027", "city": "Kansas City, MO", "country": "United States", "venue": "The Truman", "event_name": "Heart on a Wire Tour", "lat": 39.0997, "lng": -94.5786, "crossover": "" },
-        { "id": "fra-2027-04-01-06", "artist": "Franky Rizardo", "date": "2027-04-01", "end_date": "2027-04-01", "display_date": "Apr 1, 2027", "city": "Marbella", "country": "Spain", "venue": "Naô Pool Club", "event_name": "Rêve Festival: The Opening", "lat": 36.506, "lng": -4.956, "crossover": "" },
-        { "id": "adr-2027-04-02-1", "artist": "Adriatique", "date": "2027-04-02", "display_date": "Apr 2, 2027", "city": "St. Moritz", "country": "Switzerland", "venue": "Salastrains", "event_name": "Sunice Festival", "lat": 46.4917, "lng": 9.8355, "crossover": "" },
-        { "id": "jan-blomqvist-2027-04-02", "artist": "Jan Blomqvist", "date": "2027-04-02", "end_date": "2027-04-02", "display_date": "Apr 2, 2027", "city": "Morrison", "country": "United States", "venue": "Red Rocks Park and Amphitheatre", "event_name": "Nora En Pure Presents Purified Red Rocks", "lat": 39.6654, "lng": -105.2057, "crossover": "Nora En Pure" },
-        { "id": "nora-en-pure-2027-04-02", "artist": "Nora En Pure", "date": "2027-04-02", "end_date": "2027-04-02", "display_date": "Apr 2, 2027", "city": "Morrison", "country": "United States", "venue": "Red Rocks Amphitheatre", "event_name": "Nora En Pure / Yotto / Jan Blomqvist", "lat": 39.665, "lng": -105.205, "crossover": "" },
-        { "id": "eld-2027-04-03-25", "artist": "Elderbrook", "date": "2027-04-03", "display_date": "Apr 3, 2027", "city": "Morrison, CO", "country": "United States", "venue": "Red Rocks Amphitheatre", "event_name": "Heart on a Wire Tour", "lat": 39.6654, "lng": -105.2057, "crossover": "" },
-        { "id": "who-2027-04-03", "artist": "WhoMadeWho", "date": "2027-04-03", "display_date": "Apr 3, 2027", "city": "Mannheim", "country": "Germany", "venue": "Time Warp", "event_name": "Hybrid DJ Set", "lat": 49.4875, "lng": 8.466, "crossover": "Time Warp" },
-        { "id": "adr-2027-04-09-1", "artist": "Adriatique", "date": "2027-04-09", "display_date": "Apr 9, 2027", "city": "Kuusamo", "country": "Finland", "venue": "Ruka", "event_name": "X Games Ruka", "lat": 66.1636, "lng": 29.1486, "crossover": "" },
-        { "id": "fra-2027-04-09-11", "artist": "Franky Rizardo", "date": "2027-04-09", "end_date": "2027-04-11", "display_date": "Apr 9–11, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella Valley Music and Arts Festival", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella" },
-        { "id": "paw-2027-04-09-20", "artist": "PAWSA", "date": "2027-04-09", "end_date": "2027-04-11", "display_date": "Apr 9–11, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella Valley Music and Arts Festival", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella" },
-        { "id": "paw-2027-04-09-21", "artist": "PAWSA", "date": "2027-04-09", "end_date": "2027-04-11", "display_date": "Apr 9–11, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella Valley Music and Arts Festival", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella" },
-        { "id": "who-2027-04-09", "artist": "WhoMadeWho", "date": "2027-04-09", "display_date": "Apr 9, 2027", "city": "Sydney", "country": "Australia", "venue": "Roundhouse", "event_name": "Hybrid DJ Set", "lat": -33.9173, "lng": 151.2257, "crossover": "" },
-        { "id": "who-2027-04-10", "artist": "WhoMadeWho", "date": "2027-04-10", "display_date": "Apr 10, 2027", "city": "Melbourne", "country": "Australia", "venue": "Northcote Theatre", "event_name": "Hybrid DJ Set", "lat": -37.777, "lng": 144.993, "crossover": "" },
-        { "id": "ada-2027-04-11-16", "artist": "Adam Ten", "date": "2027-04-11", "end_date": "2027-04-11", "display_date": "Apr 11, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella Valley Music and Arts Festival", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella" },
-        { "id": "fra-2027-04-16-12", "artist": "Franky Rizardo", "date": "2027-04-16", "end_date": "2027-04-18", "display_date": "Apr 16–18, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella Valley Music and Arts Festival", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella" },
-        { "id": "paw-2027-04-16-21", "artist": "PAWSA", "date": "2027-04-16", "end_date": "2027-04-18", "display_date": "Apr 16–18, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella Valley Music and Arts Festival", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella" },
-        { "id": "paw-2027-04-16-22", "artist": "PAWSA", "date": "2027-04-16", "end_date": "2027-04-18", "display_date": "Apr 16–18, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella Valley Music and Arts Festival", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella" },
-        { "id": "adr-2027-04-17-1", "artist": "Adriatique", "date": "2027-04-17", "display_date": "Apr 17, 2027", "city": "Madrid", "country": "Spain", "venue": "IFEMA Madrid", "event_name": "X Madrid", "lat": 40.4637, "lng": -3.6175, "crossover": "" },
-        { "id": "ada-2027-04-18-17", "artist": "Adam Ten", "date": "2027-04-18", "end_date": "2027-04-18", "display_date": "Apr 18, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella Valley Music and Arts Festival", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella" },
-        { "id": "who-2027-05-28", "artist": "WhoMadeWho", "date": "2027-05-28", "display_date": "May 28, 2027", "city": "Sao Paulo", "country": "Brazil", "venue": "So Track Boa", "event_name": "Hybrid DJ Set", "lat": -23.5505, "lng": -46.6333, "crossover": "" },
-        { "id": "adr-2027-05-29-4", "artist": "Adriatique", "date": "2027-05-29", "display_date": "May 29, 2027", "city": "Chicago, IL", "country": "United States", "venue": "Navy Pier", "event_name": "Navy Pier Open Air", "lat": 41.8918, "lng": -87.6041, "crossover": "" },
-        { "id": "fra-2027-05-30-07", "artist": "Franky Rizardo", "date": "2027-05-30", "end_date": "2027-05-30", "display_date": "May 30, 2027", "city": "London", "country": "United Kingdom", "venue": "Barking Park", "event_name": "FLOW Open Air London", "lat": 51.541, "lng": 0.085, "crossover": "" },
-        { "id": "adr-2027-06-11-1", "artist": "Adriatique", "date": "2027-06-11", "end_date": "2027-06-12", "display_date": "Jun 11–12, 2027", "city": "Toronto", "country": "Canada", "venue": "Port Lands", "event_name": "Adriatique presents X Forever: Toronto", "lat": 43.6426, "lng": -79.3471, "crossover": "" },
-        { "id": "eld-2027-06-11-ie", "artist": "Elderbrook", "date": "2027-06-11", "end_date": "2027-06-13", "display_date": "Jun 11–13, 2027", "city": "Wicklow", "country": "Ireland", "venue": "Glendalough Estate", "event_name": "Beyond The Pale Festival 2027", "lat": 53.0106, "lng": -6.3286, "crossover": "" },
-        { "id": "adr-2027-06-12-1", "artist": "Adriatique", "date": "2027-06-12", "display_date": "Jun 12, 2027", "city": "Toronto", "country": "Canada", "venue": "Port Lands", "event_name": "Adriatique presents X Forever: Toronto", "lat": 43.6426, "lng": -79.3471, "crossover": "" },
-        { "id": "adr-2027-06-17-1", "artist": "Adriatique", "date": "2027-06-17", "display_date": "Jun 17, 2027", "city": "Barcelona", "country": "Spain", "venue": "Off-Sónar", "event_name": "Adriatique at Off-Sónar", "lat": 41.3851, "lng": 2.1734, "crossover": "" },
-        { "id": "adr-2027-06-19-5", "artist": "Adriatique", "date": "2027-06-19", "display_date": "Jun 19, 2027", "city": "London", "country": "United Kingdom", "venue": "Fulham Palace", "event_name": "Adriatique All Day Long", "lat": 51.4704, "lng": -0.2154, "crossover": "" },
-        { "id": "keinemusik-warsaw-2027-06-26", "artist": "Keinemusik", "date": "2027-06-26", "end_date": "2027-06-26", "display_date": "Jun 26, 2027", "city": "Warsaw", "country": "Poland", "venue": "Instytut Energetyki", "event_name": "Miraż: Keinemusik", "lat": 52.2297, "lng": 21.0122, "crossover": "" },
-        { "id": "mon-2027-07-08-1", "artist": "Monolink", "date": "2027-07-08", "end_date": "2027-07-10", "display_date": "Jul 8–10, 2027", "city": "Trenčín", "country": "Slovakia", "venue": "Trenčín Airport", "event_name": "Pohoda Festival 2027", "lat": 48.8636, "lng": 17.9936, "crossover": "" },
-        { "id": "eld-2027-07-10-at", "artist": "Elderbrook", "date": "2027-07-10", "display_date": "Jul 10, 2027", "city": "Plainfeld", "country": "Austria", "venue": "Salzburgring", "event_name": "Electric Love Festival 2027", "lat": 47.8067, "lng": 13.175, "crossover": "" },
-        { "id": "nora-en-pure-2027-07-25", "artist": "Nora En Pure", "date": "2027-07-25", "end_date": "2027-07-25", "display_date": "Jul 25, 2027", "city": "Prague", "country": "Czech Republic", "venue": "Krizik Fountain", "event_name": "Nora En Pure presents Purified", "lat": 50.107, "lng": 14.433, "crossover": "" },
-        { "id": "paw-2027-07-28-23", "artist": "PAWSA", "date": "2027-07-28", "display_date": "Jul 28, 2027", "city": "Mykonos", "country": "Greece", "venue": "SantAnna", "event_name": "PAWSA at SantAnna", "lat": 37.4415, "lng": 25.3667, "crossover": "" },
-        { "id": "bob-moses-2027-07-30", "artist": "Bob Moses", "date": "2027-07-30", "end_date": "2027-08-01", "display_date": "Jul 30–Aug 1, 2027", "city": "Toronto", "country": "Canada", "venue": "Various Venues", "event_name": "VELD Music Festival 2027", "lat": 43.65, "lng": -79.38, "crossover": "" },
-        { "id": "paw-2027-08-11-24", "artist": "PAWSA", "date": "2027-08-11", "display_date": "Aug 11, 2027", "city": "Mykonos", "country": "Greece", "venue": "SantAnna", "event_name": "PAWSA at SantAnna", "lat": 37.4415, "lng": 25.3667, "crossover": "" },
-        { "id": "adr-2027-11-06-1", "artist": "Adriatique", "date": "2027-11-06", "display_date": "Nov 6, 2027", "city": "San Francisco", "country": "United States", "venue": "The Midway", "event_name": "Adriatique at The Midway", "lat": 37.7535, "lng": -122.3875, "crossover": "" }
-      ]
-    };
-
-    let appData = EMBEDDED_DATA;
+    let appData = { artists: {}, events: [] };
     let selectedArtists = new Set(); // empty = ALL
     let selectedCrossover = "";
     let searchQuery = "";
@@ -764,17 +624,19 @@
       try {
         const res = await fetch(`./events.json?t=${Date.now()}`);
         if (!res.ok) throw new Error("HTTP " + res.status);
-        const json = await res.json();
-        if (json && Array.isArray(json.events)) {
-          appData = json;
-          const dt = json.last_updated ? new Date(json.last_updated).toLocaleDateString() : "Live";
-          badge.textContent = `Live events.json • Updated ${dt}`;
-        } else {
-          badge.textContent = "Embedded Snapshot • Preview";
-        }
+        appData = await res.json();
       } catch (err) {
-        badge.textContent = "Embedded Snapshot • Preview";
+        badge.textContent = "Could not load events.json";
+        return;
       }
+      const year = appData.year;
+      DEFAULT_FROM = customFrom = `${year}-01-01`;
+      DEFAULT_TO = customTo = `${year}-12-31`;
+      document.title = `Global Tour Radar ${year}`;
+      document.getElementById("appTitle").textContent = document.title;
+      document.getElementById("resetDatesBtn").title = `Reset to Jan 1, ${year} – Dec 31, ${year}`;
+      const dt = appData.last_updated ? new Date(appData.last_updated).toLocaleDateString() : "Live";
+      badge.textContent = `Live events.json • Updated ${dt}`;
       initUI();
       render();
     }
