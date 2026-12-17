@@ -28,12 +28,13 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install google-genai
+        run: pip install "google-genai>=3.8,<4" "PyYAML>=6,<7"
 
       - name: Fetch, archive past shows, and geocode tour dates
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python update_tours.py
+        # On artists.yml pushes, only search newly added artists; the monthly run refreshes everyone.
+        run: python update_tours.py ${{ github.event_name == 'push' && '--only-new' || '' }}
 
       - name: Validate updated events.json
         run: python tests/validate_data.py
