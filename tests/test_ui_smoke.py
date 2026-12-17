@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import base64
 from pathlib import Path
 import sys
