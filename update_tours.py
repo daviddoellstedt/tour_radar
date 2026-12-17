@@ -99,7 +99,7 @@ def load_artists(path=None):
         if isinstance(config, list):
             raw_list = config
         elif isinstance(config, dict):
-            raw_list = config.get("artists", [])
+            raw_list = config.get("artists") or []
         else:
             raise ValueError(f"Invalid structure in {resolved}: expected a mapping or list.")
     else:
