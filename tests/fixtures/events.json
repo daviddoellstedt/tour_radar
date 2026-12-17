@@ -1,0 +1,22 @@
+{
+  "year": 2027,
+  "last_checked": "2027-02-15T12:00:00Z",
+  "last_updated": "2027-02-15T12:00:00Z",
+  "artists": {
+    "Alpha Artist": {"color": "#38BDF8", "status": "active", "note": "Fixture artist with a past show and a route."},
+    "Beta Band": {"color": "#A855F7", "status": "active", "note": "Fixture artist sharing a festival venue."},
+    "Café Noir": {"color": "#F59E0B", "status": "active", "note": "Fixture artist with an accented name."},
+    "Delta Duo": {"color": "#EC4899", "status": "tba", "note": "Fixture artist with no dates."}
+  },
+  "events": [
+    {"id": "a-berlin", "artist": "Alpha Artist", "date": "2027-02-10", "display_date": "Feb 10, 2027", "city": "Berlin", "country": "Germany", "venue": "Berghain", "event_name": "Alpha Club Night", "lat": 52.5111, "lng": 13.443, "crossover": ""},
+    {"id": "b-coachella", "artist": "Beta Band", "date": "2027-04-09", "end_date": "2027-04-11", "display_date": "Apr 9–11, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella 2027", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella"},
+    {"id": "a-coachella", "artist": "Alpha Artist", "date": "2027-04-09", "end_date": "2027-04-11", "display_date": "Apr 9–11, 2027", "city": "Indio, CA", "country": "United States", "venue": "Empire Polo Club", "event_name": "Coachella 2027", "lat": 33.676, "lng": -116.2372, "crossover": "Coachella"},
+    {"id": "a-london", "artist": "Alpha Artist", "date": "2027-05-01", "display_date": "May 1, 2027", "city": "London", "country": "United Kingdom", "venue": "Fulham Palace", "event_name": "Alpha All Day Long", "lat": 51.4704, "lng": -0.2154, "crossover": ""},
+    {"id": "c-newyork", "artist": "Café Noir", "date": "2027-06-12", "display_date": "Jun 12, 2027", "city": "New York", "country": "United States", "venue": "Brooklyn Mirage", "event_name": "Café Noir Live", "lat": 40.7115, "lng": -73.9363, "crossover": ""},
+    {"id": "b-ibiza", "artist": "Beta Band", "date": "2027-08-14", "display_date": "Aug 14, 2027", "city": "Ibiza", "country": "Spain", "venue": "Hï Ibiza", "event_name": "Beta Residency", "lat": 38.8826, "lng": 1.4033, "crossover": ""},
+    {"id": "a-tokyo", "artist": "Alpha Artist", "date": "2027-09-05", "display_date": "Sep 5, 2027", "city": "Tokyo", "country": "Japan", "venue": "Zepp Shinjuku", "event_name": "Alpha in Tokyo", "lat": 35.6955, "lng": 139.7005, "crossover": ""},
+    {"id": "c-tulum", "artist": "Café Noir", "date": "2027-11-20", "display_date": "Nov 20, 2027", "city": "Tulum", "country": "Mexico", "venue": "Zamna", "event_name": "Café Noir at Zamna", "lat": 20.2114, "lng": -87.4654, "crossover": ""}
+  ],
+  "past_events": []
+}
