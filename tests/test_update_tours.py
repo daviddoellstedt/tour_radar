@@ -266,6 +266,37 @@ def test_merge_event_records_prefers_valid_coords_and_preserves_crossover():
     assert merged["crossover"] == "Coachella"
 
 
+def test_fetch_latest_events_drops_omitted_events_after_grace_period(monkeypatch):
+    kept = _make_event(id="kept", date="2027-06-01", end_date="2027-06-01", source_url="https://a")
+    gone = _make_event(id="gone", date="2027-07-01", end_date="2027-07-01", venue="Elsewhere")
+    responses = {"ok": True}
+
+    def fake_fetch(**kwargs):
+        if not responses["ok"]:
+            return "", [], False
+        return "note", [_make_event(id="new-slug", date="2027-06-01", end_date="2027-06-01", source_url="https://a")], True
+
+    monkeypatch.setattr(update_tours, "genai", type("G", (), {"Client": lambda api_key: None}))
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(update_tours, "fetch_artist_events", fake_fetch)
+    monkeypatch.setattr(update_tours.time, "sleep", lambda s: None)
+
+    data = {"artists": {}, "events": [kept, gone], "past_events": []}
+    data = update_tours.fetch_latest_events(data, artists=["Adriatique"])
+    by_id = {e["id"]: e for e in data["events"]}
+    assert "missed_runs" not in by_id["kept"]
+    assert by_id["gone"]["missed_runs"] == 1
+
+    # A failed fetch must not count as a miss.
+    responses["ok"] = False
+    data = update_tours.fetch_latest_events(data, artists=["Adriatique"])
+    assert {e["id"]: e.get("missed_runs") for e in data["events"]} == {"kept": None, "gone": 1}
+
+    responses["ok"] = True
+    data = update_tours.fetch_latest_events(data, artists=["Adriatique"])
+    assert [e["id"] for e in data["events"]] == ["kept"]
+
+
 def test_archive_past_events_year_bounds_and_multiday_cutoff():
     events = [
         _make_event(id="pre-2027", date="2026-12-30", end_date="2026-12-30"),
