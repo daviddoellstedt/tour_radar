@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 import re
@@ -7,6 +8,8 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
+import yaml
+
 try:
     from google import genai
     from google.genai import types
@@ -14,13 +17,12 @@ except ImportError:
     genai = None
     types = None
 
-try:
-    import yaml
-except ImportError:
-    yaml = None
-
 ARTIST_CANDIDATE_PATHS = ("artists.yml", "artists.yaml")
 EVENTS_PATH = "events.json"
+# Bump once a year; index.html reads it from events.json.
+TARGET_YEAR = 2027
+TARGET_YEAR_START = f"{TARGET_YEAR}-01-01"
+TARGET_YEAR_END = f"{TARGET_YEAR}-12-31"
 GEOCODE_CACHE = {}
 PER_ARTIST_DELAY_SEC = 1.5
 # Drop an event once successful searches have omitted it this many runs in a row.
@@ -59,53 +61,19 @@ def resolve_artists_path(path=None):
     )
 
 
-def _parse_simple_yaml_artists(text):
-    """Parse a YAML artists list without requiring third-party PyYAML."""
-    artists = []
-    in_artists_block = False
-    for raw_line in text.splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#"):
-            continue
-        if re.match(r"^artists\s*:", line):
-            in_artists_block = True
-            inline = line.split(":", 1)[1].strip()
-            if inline.startswith("[") and inline.endswith("]"):
-                for part in inline[1:-1].split(","):
-                    cleaned = part.strip().strip("\"'")
-                    if cleaned:
-                        artists.append(cleaned)
-            continue
-        if line.startswith("- "):
-            if in_artists_block or not artists:
-                item = line[2:].strip()
-                if item and item[0] in ("\"", "'") and item[-1] == item[0]:
-                    item = item[1:-1]
-                elif " #" in item:
-                    item = item.split(" #", 1)[0].strip()
-                if item:
-                    artists.append(item)
-        elif in_artists_block and ":" in line:
-            break
-    return artists
-
-
 def load_artists(path=None):
     """Load tracked artist names from artists.yml or artists.yaml."""
     resolved = resolve_artists_path(path)
     with open(resolved, "r", encoding="utf-8") as f:
         raw_text = f.read()
 
-    if yaml is not None:
-        config = yaml.safe_load(raw_text) or {}
-        if isinstance(config, list):
-            raw_list = config
-        elif isinstance(config, dict):
-            raw_list = config.get("artists") or []
-        else:
-            raise ValueError(f"Invalid structure in {resolved}: expected a mapping or list.")
+    config = yaml.safe_load(raw_text) or {}
+    if isinstance(config, list):
+        raw_list = config
+    elif isinstance(config, dict):
+        raw_list = config.get("artists") or []
     else:
-        raw_list = _parse_simple_yaml_artists(raw_text)
+        raise ValueError(f"Invalid structure in {resolved}: expected a mapping or list.")
 
     artists = []
     seen = set()
@@ -211,6 +179,17 @@ def event_dedup_key(ev):
     )
 
 
+def event_group_key(ev):
+    """Key for overlap checks; ignores '(Weekend 1)'-style suffixes and years in event names."""
+    name = re.sub(r"\([^)]*\)|\bweekend\s*\d+\b|\b20\d\d\b", " ", str(ev.get("event_name", "")), flags=re.I)
+    return (
+        normalize_text(ev.get("artist", "")),
+        normalize_city(ev.get("city", "")),
+        normalize_text(ev.get("venue", "")),
+        normalize_text(name),
+    )
+
+
 def _date_span_days(ev):
     start_str = str(ev.get("date", "")).strip()
     end_str = get_effective_end_date(ev)
@@ -296,13 +275,7 @@ def deduplicate_events(events):
     # Pass 2: collapse strictly contained overlapping duplicates of the same event_name
     grouped = {}
     for ev in by_key.values():
-        group_key = (
-            normalize_text(ev.get("artist", "")),
-            normalize_city(ev.get("city", "")),
-            normalize_text(ev.get("venue", "")),
-            normalize_text(ev.get("event_name", "")),
-        )
-        grouped.setdefault(group_key, []).append(ev)
+        grouped.setdefault(event_group_key(ev), []).append(ev)
 
     result = []
     for items in grouped.values():
@@ -335,12 +308,8 @@ def deduplicate_events(events):
     return result
 
 
-TARGET_YEAR_START = "2027-01-01"
-TARGET_YEAR_END = "2027-12-31"
-
-
 def archive_past_events(upcoming_events, existing_past_events, today_str):
-    """Keep strictly 2027 upcoming events (date >= max(today, 2027-01-01) and <= 2027-12-31); archive past/pre-2027 shows."""
+    """Keep target-year upcoming events (date >= max(today, year start) and <= year end); archive past shows."""
     cutoff_start = max(today_str, TARGET_YEAR_START)
     still_upcoming = []
     newly_past = []
@@ -370,21 +339,21 @@ def fetch_artist_events(client, artist_name, existing_meta, existing_artist_even
         raise RuntimeError("google-genai is required to fetch artist events.")
 
     prompt = f"""
-Today's date is {today_str}. This radar tracks strictly 2027 tour dates ({cutoff_start} through {TARGET_YEAR_END}).
-Search the web thoroughly (official website, Resident Advisor, Songkick, Bandsintown, Ticketmaster, and festival lineups) for ALL currently announced upcoming 2027 tour dates, club shows, residencies, and festival appearances between {cutoff_start} and {TARGET_YEAR_END} for the electronic/live music artist: "{artist_name}".
+Today's date is {today_str}. This radar tracks strictly {TARGET_YEAR} tour dates ({cutoff_start} through {TARGET_YEAR_END}).
+Search the web thoroughly (official website, Resident Advisor, Songkick, Bandsintown, Ticketmaster, and festival lineups) for ALL currently announced upcoming {TARGET_YEAR} tour dates, club shows, residencies, and festival appearances between {cutoff_start} and {TARGET_YEAR_END} for the electronic/live music artist: "{artist_name}".
 
 Here are the events currently listed for "{artist_name}" (they may be outdated or wrong):
 {json.dumps({"meta": existing_meta, "events": existing_artist_events}, ensure_ascii=False)}
 
 Instructions:
-1. Include ONLY 2027 events for "{artist_name}" with dates between "{cutoff_start}" and "{TARGET_YEAR_END}". Exclude all 2026 dates and any dates earlier than "{cutoff_start}".
-2. Re-verify each listed event and include it only if you find it currently announced; add every newly announced 2027 show or festival appearance found.
+1. Include ONLY {TARGET_YEAR} events for "{artist_name}" with dates between "{cutoff_start}" and "{TARGET_YEAR_END}". Exclude all {TARGET_YEAR - 1} dates and any dates earlier than "{cutoff_start}".
+2. Re-verify each listed event and include it only if you find it currently announced; add every newly announced {TARGET_YEAR} show or festival appearance found.
 2a. Every event MUST include "source_url": the URL of a page confirming that specific show. Omit any event you cannot source.
-3. Provide a concise "note" summarizing "{artist_name}"'s 2027 tour status (e.g., headline tour, residencies, key festivals, or monitoring if none announced yet).
-4. For multi-day festival appearances, include "end_date" in "YYYY-MM-DD" format alongside "date" (start date in "YYYY-MM-DD") and human-readable "display_date" (e.g., "Mar 17–21, 2027").
+3. Provide a concise "note" summarizing "{artist_name}"'s {TARGET_YEAR} tour status (e.g., headline tour, residencies, key festivals, or monitoring if none announced yet).
+4. For multi-day festival appearances, include "end_date" in "YYYY-MM-DD" format alongside "date" (start date in "YYYY-MM-DD") and human-readable "display_date" (e.g., "Mar 17–21, {TARGET_YEAR}").
 5. Return ONLY valid JSON (no markdown fences, no commentary) matching this exact schema:
 {{
-  "note": "Summary of 2027 tour status",
+  "note": "Summary of {TARGET_YEAR} tour status",
   "events": [
     {{
       "id": "slug-yyyy-mm-dd",
@@ -441,7 +410,11 @@ Instructions:
                 return existing_meta.get("note", ""), [], False
 
 
-def fetch_latest_events(current_data, artists=None):
+def fetch_latest_events(current_data, artists=None, only_new=False):
+    """Search each artist and return the updated events.json payload.
+
+    With only_new, search only artists missing from current_data and keep the rest unchanged.
+    """
     if genai is None:
         raise RuntimeError("google-genai is required to fetch latest events.")
 
@@ -473,6 +446,9 @@ def fetch_latest_events(current_data, artists=None):
             ev for ev in existing_events if ev.get("artist") == artist_name
         ]
         artist_existing_meta = existing_artists.get(artist_name, {})
+        if only_new and artist_name in existing_artists:
+            carried_events.extend(artist_existing_events)
+            continue
         note, found_events, ok = fetch_artist_events(
             client=client,
             artist_name=artist_name,
@@ -532,7 +508,7 @@ def fetch_latest_events(current_data, artists=None):
         note = (
             parsed_notes.get(artist_name)
             or prev.get("note")
-            or "Monitoring for 2027 tour announcements"
+            or f"Monitoring for {TARGET_YEAR} tour announcements"
         )
         artists_meta[artist_name] = {
             "color": color,
@@ -546,6 +522,7 @@ def fetch_latest_events(current_data, artists=None):
     events_changed = old_events_json != new_events_json
 
     return {
+        "year": TARGET_YEAR,
         "last_checked": now_iso,
         "last_updated": now_iso if events_changed else (current_data.get("last_updated") or now_iso),
         "artists": artists_meta,
@@ -555,8 +532,11 @@ def fetch_latest_events(current_data, artists=None):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only-new", action="store_true", help="Only search artists not yet in events.json.")
+    args = parser.parse_args()
     current = load_current_data()
-    updated = fetch_latest_events(current)
+    updated = fetch_latest_events(current, only_new=args.only_new)
     with open(EVENTS_PATH, "w", encoding="utf-8") as f:
         json.dump(updated, f, indent=2, ensure_ascii=False)
         f.write("\n")
