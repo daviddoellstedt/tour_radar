@@ -1,6 +1,6 @@
-# Global Tour Radar 2027
+# Global Tour Radar
 
-Interactive dark-mode world map and schedule tracker monitoring 2027 tour dates, club residencies, and festival appearances across tracked electronic and live artists.
+Interactive dark-mode world map and schedule tracker monitoring tour dates, club residencies, and festival appearances for a target year (`TARGET_YEAR` in `update_tours.py`, currently 2027) across tracked electronic and live artists.
 
 **Live Site:** https://daviddoellstedt.github.io/tour_radar/
 
@@ -15,7 +15,7 @@ Interactive dark-mode world map and schedule tracker monitoring 2027 tour dates,
 
 | File | Purpose |
 | :--- | :--- |
-| `index.html` | Single-file Leaflet frontend that loads `events.json` live (with an embedded fallback snapshot). |
+| `index.html` | Single-file Leaflet frontend that loads `events.json` live. |
 | `artists.yml` | Human-readable YAML list of tracked artists. |
 | `update_tours.py` | Per-artist Gemini + Google Search scraper, Nominatim geocoder, and past-show archiver. |
 | `events.json` | Live JSON data store read by `index.html` and updated automatically by GitHub Actions. |
@@ -25,4 +25,4 @@ Interactive dark-mode world map and schedule tracker monitoring 2027 tour dates,
 
 1. Open `artists.yml` in the repository root and add or remove an artist under `artists:`.
 2. Commit the change to `main`.
-3. GitHub Actions automatically triggers **Update Tour Radar Schedule**, searches for the updated artist list, writes the new schedule to `events.json`, and updates the live site at https://daviddoellstedt.github.io/tour_radar/.
+3. GitHub Actions automatically triggers **Update Tour Radar Schedule**, searches only the newly added artists (removed artists are dropped without a search; everyone is refreshed on the monthly run), writes the new schedule to `events.json`, and updates the live site at https://daviddoellstedt.github.io/tour_radar/.
