@@ -1,4 +1,3 @@
-```python
 """Pytest fixtures for Tour Radar UI tests."""
 
 from __future__ import annotations
