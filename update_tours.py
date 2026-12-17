@@ -2,11 +2,17 @@ import json
 import os
 import re
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
-from google import genai
-from google.genai import types
+
+try:
+    from google import genai
+    from google.genai import types
+except ImportError:
+    genai = None
+    types = None
 
 try:
     import yaml
@@ -177,6 +183,152 @@ def get_effective_end_date(ev):
     return start_str
 
 
+def normalize_text(value):
+    """Fold Unicode accents, lowercase, and collapse punctuation for semantic keys."""
+    if value is None:
+        return ""
+    text = unicodedata.normalize("NFKD", str(value))
+    text = "".join(ch for ch in text if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
+
+
+def normalize_city(value):
+    """Normalize city names, stripping trailing 2-letter state/province codes (e.g. ', CO')."""
+    raw = str(value or "").strip()
+    raw = re.sub(r",\s*[A-Za-z]{2}\s*$", "", raw)
+    return normalize_text(raw)
+
+
+def event_dedup_key(ev):
+    """Semantic key identifying a show independently of scraper-generated ID slugs."""
+    return (
+        normalize_text(ev.get("artist", "")),
+        str(ev.get("date", "")).strip(),
+        normalize_city(ev.get("city", "")),
+        normalize_text(ev.get("venue", "")),
+    )
+
+
+def _date_span_days(ev):
+    start_str = str(ev.get("date", "")).strip()
+    end_str = get_effective_end_date(ev)
+    try:
+        start_dt = datetime.strptime(start_str, "%Y-%m-%d")
+        end_dt = datetime.strptime(end_str, "%Y-%m-%d")
+        return max(0, (end_dt - start_dt).days)
+    except ValueError:
+        return 0
+
+
+def _has_valid_coords(ev):
+    try:
+        lat = float(ev.get("lat"))
+        lng = float(ev.get("lng"))
+    except (TypeError, ValueError):
+        return False
+    return -90.0 <= lat <= 90.0 and -180.0 <= lng <= 180.0 and not (lat == 0.0 and lng == 0.0)
+
+
+def merge_event_records(existing, incoming):
+    """Merge two duplicate records while preserving richer metadata and stable IDs."""
+    merged = dict(existing)
+
+    # Prefer incoming text fields when present and non-empty, except keep existing ID
+    # so IDs remain stable across monthly runs.
+    for field in ("artist", "country", "venue", "event_name"):
+        inc_val = incoming.get(field)
+        if inc_val not in (None, "") and not merged.get(field):
+            merged[field] = inc_val
+
+    # Preserve non-empty crossover if either record has one.
+    if not merged.get("crossover") and incoming.get("crossover"):
+        merged["crossover"] = incoming["crossover"]
+
+    # Prefer the record covering a wider valid date span (e.g. multi-day festival).
+    if _date_span_days(incoming) > _date_span_days(merged):
+        merged["date"] = incoming["date"]
+        if incoming.get("end_date"):
+            merged["end_date"] = incoming["end_date"]
+        if incoming.get("display_date"):
+            merged["display_date"] = incoming["display_date"]
+    elif not merged.get("end_date") and incoming.get("end_date"):
+        merged["end_date"] = incoming["end_date"]
+
+    if not merged.get("display_date") and incoming.get("display_date"):
+        merged["display_date"] = incoming["display_date"]
+
+    # Keep valid non-zero coordinates.
+    if not _has_valid_coords(merged) and _has_valid_coords(incoming):
+        merged["lat"] = incoming["lat"]
+        merged["lng"] = incoming["lng"]
+
+    # Keep existing city if already set; populate if missing.
+    if not merged.get("city") and incoming.get("city"):
+        merged["city"] = incoming["city"]
+
+    # Keep existing id unless missing.
+    if not merged.get("id") and incoming.get("id"):
+        merged["id"] = incoming["id"]
+
+    return merged
+
+
+def deduplicate_events(events):
+    """Deduplicate events by normalized (artist, date, city, venue) and collapse
+    single-day or narrower duplicates wholly contained inside a multi-day entry
+    with the same artist, city, venue, and event_name.
+    """
+    # Pass 1: exact normalized (artist, date, city, venue) match
+    by_key = {}
+    for ev in events:
+        key = event_dedup_key(ev)
+        if key in by_key:
+            by_key[key] = merge_event_records(by_key[key], ev)
+        else:
+            by_key[key] = dict(ev)
+
+    # Pass 2: collapse strictly contained overlapping duplicates of the same event_name
+    grouped = {}
+    for ev in by_key.values():
+        group_key = (
+            normalize_text(ev.get("artist", "")),
+            normalize_city(ev.get("city", "")),
+            normalize_text(ev.get("venue", "")),
+            normalize_text(ev.get("event_name", "")),
+        )
+        grouped.setdefault(group_key, []).append(ev)
+
+    result = []
+    for items in grouped.values():
+        if len(items) == 1:
+            result.extend(items)
+            continue
+        # Process wider spans first so multi-day festival entries absorb single-day dupes.
+        ordered = sorted(
+            items,
+            key=lambda e: (-_date_span_days(e), str(e.get("date", "")), str(e.get("id", ""))),
+        )
+        kept = []
+        for ev in ordered:
+            start = str(ev.get("date", "")).strip()
+            end = get_effective_end_date(ev)
+            contained_idx = None
+            for idx, existing in enumerate(kept):
+                ex_start = str(existing.get("date", "")).strip()
+                ex_end = get_effective_end_date(existing)
+                if start and end and ex_start and ex_end and ex_start <= start and end <= ex_end:
+                    contained_idx = idx
+                    break
+            if contained_idx is not None:
+                kept[contained_idx] = merge_event_records(kept[contained_idx], ev)
+            else:
+                kept.append(ev)
+        result.extend(kept)
+
+    result.sort(key=lambda e: (str(e.get("date", "")), str(e.get("artist", "")), str(e.get("id", ""))))
+    return result
+
+
 TARGET_YEAR_START = "2027-01-01"
 TARGET_YEAR_END = "2027-12-31"
 
@@ -197,15 +349,9 @@ def archive_past_events(upcoming_events, existing_past_events, today_str):
         else:
             still_upcoming.append(ev)
 
-    archived_map = {}
-    for ev in existing_past_events + newly_past:
-        dedup_key = ev.get("id") or (
-            f"{ev.get('artist', '').lower()}|{ev.get('date', '')}|{ev.get('city', '').lower()}"
-        )
-        archived_map[dedup_key] = ev
-
+    still_upcoming = deduplicate_events(still_upcoming)
     past_sorted = sorted(
-        archived_map.values(),
+        deduplicate_events(list(existing_past_events) + newly_past),
         key=lambda e: (e.get("date", ""), e.get("artist", "")),
         reverse=True,
     )
@@ -214,6 +360,9 @@ def archive_past_events(upcoming_events, existing_past_events, today_str):
 
 def fetch_artist_events(client, artist_name, existing_meta, existing_artist_events, today_str, cutoff_start):
     """Run a dedicated Google Search grounded query for a single artist."""
+    if types is None:
+        raise RuntimeError("google-genai is required to fetch artist events.")
+
     prompt = f"""
 Today's date is {today_str}. This radar tracks strictly 2027 tour dates ({cutoff_start} through {TARGET_YEAR_END}).
 Search the web thoroughly (official website, Resident Advisor, Songkick, Bandsintown, Ticketmaster, and festival lineups) for ALL currently announced upcoming 2027 tour dates, club shows, residencies, and festival appearances between {cutoff_start} and {TARGET_YEAR_END} for the electronic/live music artist: "{artist_name}".
@@ -281,6 +430,9 @@ Instructions:
 
 
 def fetch_latest_events(current_data, artists=None):
+    if genai is None:
+        raise RuntimeError("google-genai is required to fetch latest events.")
+
     api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY environment variable is not set.")
@@ -339,17 +491,10 @@ def fetch_latest_events(current_data, artists=None):
         if ev.get("lat") is not None and ev.get("lng") is not None:
             hydrated_events.append(ev)
 
-    # Merge existing + newly fetched events and archive any past shows
-    combined_for_check = existing_events + hydrated_events
-    dedup_upcoming = {}
-    for ev in combined_for_check:
-        k = ev.get("id") or (
-            f"{ev.get('artist', '').lower()}|{ev.get('date', '')}|{ev.get('city', '').lower()}"
-        )
-        dedup_upcoming[k] = ev
-
+    # Merge existing + newly fetched events using semantic deduplication, then archive past shows
+    combined_for_check = deduplicate_events(existing_events + hydrated_events)
     upcoming_events, past_events = archive_past_events(
-        list(dedup_upcoming.values()),
+        combined_for_check,
         current_data.get("past_events", []),
         today_str,
     )
