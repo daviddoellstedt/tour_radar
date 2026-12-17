@@ -84,6 +84,10 @@ def _validate_event_list(
         if isinstance(artist, str) and artist.strip() and tracked_artists and artist not in tracked_artists:
             errors.append(f"{prefix}: artist '{artist}' is not listed in artists.yml.")
 
+        source_url = ev.get("source_url")
+        if source_url not in (None, "") and not str(source_url).startswith(("http://", "https://")):
+            errors.append(f"{prefix}: source_url '{source_url}' is not an http(s) URL.")
+
         date_val = ev.get("date")
         if not _is_valid_iso_date(date_val):
             errors.append(f"{prefix}: invalid date '{date_val}' (expected YYYY-MM-DD).")
@@ -236,6 +240,10 @@ def validate_data(
                     f"artists['{name}']: status is '{meta.get('status')}' "
                     f"but upcoming event presence expects '{expected_status}'."
                 )
+
+        unsourced = sum(1 for ev in events_list if isinstance(ev, dict) and not ev.get("source_url"))
+        if unsourced:
+            warnings.append(f"{unsourced} upcoming event(s) have no source_url.")
 
         # Non-fatal warning for singleton crossover tags (often co-billing rather than a festival)
         cx_counts = Counter(
