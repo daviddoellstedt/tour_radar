@@ -410,6 +410,20 @@ Instructions:
                 return existing_meta.get("note", ""), [], False
 
 
+def ensure_unique_ids(*event_lists):
+    """Suffix colliding IDs with -2, -3, ...; earlier lists keep their IDs."""
+    seen = set()
+    for events in event_lists:
+        for ev in events:
+            base = new_id = str(ev.get("id", ""))
+            n = 2
+            while new_id in seen:
+                new_id = f"{base}-{n}"
+                n += 1
+            ev["id"] = new_id
+            seen.add(new_id)
+
+
 def fetch_latest_events(current_data, artists=None, only_new=False):
     """Search each artist and return the updated events.json payload.
 
@@ -486,6 +500,10 @@ def fetch_latest_events(current_data, artists=None, only_new=False):
         if ev.get("lat") is not None and ev.get("lng") is not None:
             hydrated_events.append(ev)
 
+    # A fresh event reusing an existing ID is the model's update of that show; it replaces the old copy.
+    fresh_keys = {(ev.get("artist"), ev.get("id")) for ev in hydrated_events}
+    carried_events = [ev for ev in carried_events if (ev.get("artist"), ev.get("id")) not in fresh_keys]
+
     # Merge existing + newly fetched events using semantic deduplication, then archive past shows
     combined_for_check = [
         ev for ev in deduplicate_events(carried_events + hydrated_events)
@@ -498,6 +516,7 @@ def fetch_latest_events(current_data, artists=None, only_new=False):
     )
 
     upcoming_events.sort(key=lambda e: (e.get("date", ""), e.get("artist", "")))
+    ensure_unique_ids(past_events, upcoming_events)
 
     # Build ordered artists metadata synced with artists.yml
     active_artists = {ev.get("artist") for ev in upcoming_events}
