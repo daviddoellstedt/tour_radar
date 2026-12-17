@@ -98,16 +98,36 @@
       background: rgba(56, 189, 248, 0.1);
       border: 1px solid rgba(56, 189, 248, 0.3);
       color: #bae6fd;
+      font-family: inherit;
       font-size: 11px;
+      font-weight: 500;
+      line-height: 1.2;
       padding: 4px 9px;
       border-radius: 999px;
       cursor: pointer;
+      white-space: nowrap;
       transition: all 0.15s ease;
     }
     .chip:hover, .chip.active {
       background: rgba(56, 189, 248, 0.28);
       border-color: #38bdf8;
       color: #fff;
+    }
+    .chip.active {
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.25);
+    }
+    .chip:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+      background: rgba(148, 163, 184, 0.06);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: var(--muted);
+      box-shadow: none;
+    }
+    .chip:disabled:hover {
+      background: rgba(148, 163, 184, 0.06);
+      border-color: rgba(148, 163, 184, 0.22);
+      color: var(--muted);
     }
     .main-wrap {
       position: relative;
@@ -144,6 +164,12 @@
       padding: 11px 14px;
       border-bottom: 1px solid var(--border);
       flex-shrink: 0;
+    }
+    .shows-header {
+      padding: 10px 14px;
+    }
+    .shows-header .section-title {
+      margin-bottom: 0;
     }
     .section-title {
       font-size: 11px;
@@ -200,34 +226,10 @@
       gap: 6px;
       text-transform: none;
       letter-spacing: 0;
+      flex-shrink: 0;
     }
-    .toggle-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 11px;
-      padding: 3px 8px;
-      border-radius: 6px;
-      cursor: pointer;
-      user-select: none;
-      transition: all 0.15s ease;
-    }
-    .toggle-chip:hover {
-      background: rgba(255,255,255,0.08);
-      color: var(--text);
-    }
-    .toggle-chip input {
-      accent-color: var(--accent);
-      cursor: pointer;
-      margin: 0;
-    }
-    .toggle-chip:has(input:checked) {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: rgba(56, 189, 248, 0.55);
-      color: #f8fafc;
+    .map-toggles .chip {
+      padding: 3px 10px;
     }
     .date-range-row {
       display: flex;
@@ -366,6 +368,37 @@
     .route-chevron {
       pointer-events: none;
     }
+    .map-date-wrap {
+      pointer-events: none;
+      width: auto !important;
+      height: auto !important;
+      overflow: visible !important;
+      background: transparent;
+      border: none;
+    }
+    .map-date-pill {
+      display: inline-block;
+      width: max-content;
+      min-width: max-content;
+      max-width: none;
+      box-sizing: border-box;
+      transform: translate(11px, -50%);
+      background: rgba(8, 12, 20, 0.92);
+      border: 1px solid var(--date-color, #38bdf8);
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.25;
+      padding: 2px 7px;
+      border-radius: 5px;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+    }
+    .map-date-pill.past {
+      border-color: rgba(148, 163, 184, 0.3);
+      color: #94a3b8;
+      opacity: 0.65;
+    }
     .osm-dark { filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%); }
     .mobile-toggle {
       display: none;
@@ -422,14 +455,8 @@
         <div class="section-title">
           <span id="artistHeader">Artists</span>
           <div class="map-toggles">
-            <label class="toggle-chip" title="Toggle tour route lines and directional arrows">
-              <input type="checkbox" id="toggleRoute" />
-              <span>Show Lines</span>
-            </label>
-            <label class="toggle-chip" title="Toggle date labels next to map markers">
-              <input type="checkbox" id="toggleDates" />
-              <span>Show Dates</span>
-            </label>
+            <button type="button" id="toggleRoute" class="chip" aria-pressed="false" disabled title="Select one or more artists to enable tour route lines">Show Lines</button>
+            <button type="button" id="toggleDates" class="chip" aria-pressed="false" disabled title="Select one or more artists to enable date labels">Show Dates</button>
           </div>
         </div>
         <div class="artist-grid" id="artistGrid"></div>
@@ -438,7 +465,6 @@
       <div class="sidebar-section">
         <div class="section-title">
           <span>Date Range</span>
-          <span id="visibleCount">0 shows</span>
         </div>
         <div class="date-range-row">
           <div class="date-field">
@@ -450,6 +476,13 @@
             <input type="date" id="dateTo" class="date-input" value="2027-12-31" />
           </div>
           <button type="button" id="resetDatesBtn" class="reset-dates-btn hidden" title="Reset to Jan 1, 2027 – Dec 31, 2027">Reset</button>
+        </div>
+      </div>
+
+      <div class="sidebar-section shows-header">
+        <div class="section-title">
+          <span>Shows</span>
+          <span id="visibleCount">0 shows</span>
         </div>
       </div>
 
@@ -611,8 +644,8 @@
     let searchQuery = "";
     let customFrom = DEFAULT_FROM;
     let customTo = DEFAULT_TO;
-    let showRoute = false; // off when ALL is selected
-    let showDates = false;
+    let showRoute = false; // disabled and off when ALL is selected
+    let showDates = false; // disabled and off when ALL is selected
     let currentFiltered = [];
 
     function getCoverMinZoom() {
@@ -752,6 +785,33 @@
       resetBtn.classList.toggle("hidden", !isModified);
     }
 
+    function syncMapToggles() {
+      const isAll = selectedArtists.size === 0;
+      const routeBtn = document.getElementById("toggleRoute");
+      const datesBtn = document.getElementById("toggleDates");
+
+      if (isAll) {
+        showRoute = false;
+        showDates = false;
+      }
+
+      routeBtn.disabled = isAll;
+      datesBtn.disabled = isAll;
+
+      routeBtn.classList.toggle("active", !isAll && showRoute);
+      datesBtn.classList.toggle("active", !isAll && showDates);
+
+      routeBtn.setAttribute("aria-pressed", String(!isAll && showRoute));
+      datesBtn.setAttribute("aria-pressed", String(!isAll && showDates));
+
+      routeBtn.title = isAll
+        ? "Select one or more artists to enable tour route lines"
+        : "Toggle tour route lines and directional arrows";
+      datesBtn.title = isAll
+        ? "Select one or more artists to enable date labels"
+        : "Toggle date labels next to map markers";
+    }
+
     function initUI() {
       const crossoverBar = document.getElementById("crossoverBar");
       const crossovers = [...new Set(appData.events.map(e => e.crossover).filter(Boolean))];
@@ -762,7 +822,8 @@
         btn.onclick = () => {
           selectedCrossover = selectedCrossover === cx ? "" : cx;
           selectedArtists.clear();
-          document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c.textContent === selectedCrossover));
+          document.querySelectorAll("#crossoverBar .chip").forEach(c => c.classList.toggle("active", c.textContent === selectedCrossover));
+          syncMapToggles();
           updateArtistButtons();
           render(true);
         };
@@ -782,9 +843,8 @@
       allBtn.onclick = () => {
         selectedArtists.clear();
         selectedCrossover = "";
-        showRoute = false;
-        document.getElementById("toggleRoute").checked = false;
-        document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+        document.querySelectorAll("#crossoverBar .chip").forEach(c => c.classList.remove("active"));
+        syncMapToggles();
         updateArtistButtons();
         render(true);
       };
@@ -806,15 +866,12 @@
             selectedArtists.add(name);
           }
           selectedCrossover = "";
-          document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+          document.querySelectorAll("#crossoverBar .chip").forEach(c => c.classList.remove("active"));
 
-          if (selectedArtists.size === 0) {
-            showRoute = false;
-            document.getElementById("toggleRoute").checked = false;
-          } else if (wasAll) {
+          if (selectedArtists.size > 0 && wasAll) {
             showRoute = true;
-            document.getElementById("toggleRoute").checked = true;
           }
+          syncMapToggles();
           updateArtistButtons();
           render(true);
         };
@@ -855,17 +912,21 @@
         render(true);
       };
 
-      document.getElementById("toggleRoute").checked = showRoute;
-      document.getElementById("toggleRoute").addEventListener("change", e => {
-        showRoute = e.target.checked;
+      document.getElementById("toggleRoute").addEventListener("click", () => {
+        if (selectedArtists.size === 0) return;
+        showRoute = !showRoute;
+        syncMapToggles();
         render(false);
       });
 
-      document.getElementById("toggleDates").checked = showDates;
-      document.getElementById("toggleDates").addEventListener("change", e => {
-        showDates = e.target.checked;
+      document.getElementById("toggleDates").addEventListener("click", () => {
+        if (selectedArtists.size === 0) return;
+        showDates = !showDates;
+        syncMapToggles();
         render(false);
       });
+
+      syncMapToggles();
 
       document.getElementById("searchInput").addEventListener("input", e => {
         searchQuery = e.target.value.trim().toLowerCase();
@@ -944,8 +1005,9 @@
       dateLabelLayer.clearLayers();
 
       const todayISO = getTodayISO();
+      const canShowOverlays = selectedArtists.size > 0;
 
-      if (showRoute && currentFiltered.length > 1) {
+      if (canShowOverlays && showRoute && currentFiltered.length > 1) {
         const byArtist = new Map();
         currentFiltered.forEach(ev => {
           if (!byArtist.has(ev.artist)) byArtist.set(ev.artist, []);
@@ -982,7 +1044,7 @@
         });
       }
 
-      if (showDates && currentFiltered.length > 0) {
+      if (canShowOverlays && showDates && currentFiltered.length > 0) {
         const placedPoints = [];
         currentFiltered.forEach(ev => {
           const pt = map.latLngToLayerPoint([ev.plotLat, ev.plotLng]);
@@ -994,10 +1056,11 @@
           const color = (appData.artists[ev.artist] && appData.artists[ev.artist].color) || "#38bdf8";
           const labelIcon = L.divIcon({
             className: "map-date-wrap",
-            html: `<div style="transform:translate(10px,-9px);background:rgba(8,12,20,0.9);border:1px solid ${isPast ? "rgba(148,163,184,0.25)" : color};color:${isPast ? "#94a3b8" : "#f8fafc"};opacity:${isPast ? 0.6 : 1};font-size:10px;font-weight:600;padding:1px 6px;border-radius:5px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,0.5);">${formatShortDate(ev)}</div>`,
-            iconSize: [0, 0]
+            html: `<div class="map-date-pill${isPast ? " past" : ""}" style="--date-color:${color};">${formatShortDate(ev)}</div>`,
+            iconSize: null,
+            iconAnchor: [0, 0]
           });
-          L.marker([ev.plotLat, ev.plotLng], { icon: labelIcon, interactive: false }).addTo(dateLabelLayer);
+          L.marker([ev.plotLat, ev.plotLng], { icon: labelIcon, interactive: false, zIndexOffset: 500 }).addTo(dateLabelLayer);
         });
       }
     }
@@ -1042,7 +1105,7 @@
         latLngs.push([ev.plotLat, ev.plotLng]);
       });
 
-      if (showRoute && plotted.length > 1) {
+      if (selectedArtists.size > 0 && showRoute && plotted.length > 1) {
         const byArtist = new Map();
         plotted.forEach(ev => {
           if (!byArtist.has(ev.artist)) byArtist.set(ev.artist, []);
@@ -1056,8 +1119,8 @@
           const pathCoords = sorted.map(e => [e.plotLat, e.plotLng]);
           L.polyline(pathCoords, {
             color,
-            weight: selectedArtists.size === 0 ? 1.75 : 2.35,
-            opacity: selectedArtists.size === 0 ? 0.55 : 0.85,
+            weight: 2.35,
+            opacity: 0.85,
             dashArray: "6, 6"
           }).addTo(routeLayer);
         });
