@@ -68,5 +68,5 @@ jobs:
           if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; else pip install pytest playwright; fi
           python -m playwright install --with-deps chromium
 
-      - name: Run UI smoke tests
-        run: pytest tests/test_ui_smoke.py -v
+      - name: Run UI tests
+        run: pytest tests/test_ui_smoke.py tests/test_ui_contract.py -v```
