@@ -1,4 +1,5 @@
 {
+  "year": 2027,
   "last_checked": "2026-12-17T05:31:27Z",
   "last_updated": "2026-12-17T05:31:27Z",
   "artists": {
@@ -1760,20 +1761,6 @@
       "crossover": ""
     },
     {
-      "id": "ada-2027-04-11-16",
-      "artist": "Adam Ten",
-      "date": "2027-04-11",
-      "end_date": "2027-04-11",
-      "display_date": "Apr 11, 2027",
-      "city": "Indio, CA",
-      "country": "United States",
-      "venue": "Empire Polo Club",
-      "event_name": "Coachella Valley Music and Arts Festival",
-      "lat": 33.676,
-      "lng": -116.2372,
-      "crossover": "Coachella"
-    },
-    {
       "id": "ada-2027-04-16-17",
       "artist": "Adam Ten",
       "date": "2027-04-16",
@@ -1841,20 +1828,6 @@
       "lat": 59.437,
       "lng": 24.7536,
       "crossover": "Reznik"
-    },
-    {
-      "id": "ada-2027-04-18-17",
-      "artist": "Adam Ten",
-      "date": "2027-04-18",
-      "end_date": "2027-04-18",
-      "display_date": "Apr 18, 2027",
-      "city": "Indio, CA",
-      "country": "United States",
-      "venue": "Empire Polo Club",
-      "event_name": "Coachella Valley Music and Arts Festival",
-      "lat": 33.676,
-      "lng": -116.2372,
-      "crossover": "Coachella"
     },
     {
       "id": "khruangbin-2027-04-23",
