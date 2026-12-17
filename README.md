@@ -6,8 +6,9 @@ Interactive dark-mode world map and schedule tracker monitoring 2027 tour dates,
 
 ## Features
 
-- **Interactive Global Map:** Dark-gray Esri basemap (with automatic OpenStreetMap fallback), custom color-coded artist pins, coordinate spiderfying for shared venues, and chronological tour route polylines when filtering by a single artist.
-- **Multi-Dimensional Filtering:** Filter by artist, timeframe (`All Dates`, `Next 30 Days`, `Jan–Mar 2027`, `Apr–Jun 2027`, `Jul+ 2027`), festival crossovers (e.g., Coachella, Zamna Tulum, EDC Mexico, Palm Tree WPB), or free-text search across city, venue, and event name.
+- **Interactive Global Map:** Dark-gray Esri basemap (with automatic CARTO Dark Matter fallback), custom color-coded artist pins, coordinate spiderfying for shared venues, a San Francisco home base pin, and toggleable overlays for chronological tour routes (with directional arrows) and collision-aware date labels when filtering by one or more artists.
+- **Multi-Dimensional Filtering:** Filter by single or multiple artists, custom `From`/`To` date ranges (with one-click reset), festival crossovers (e.g., X Tulum, EDC Mexico, Time Warp, Coachella), or free-text search across city, venue, and event name.
+- **Event Feed & Calendar Sync:** Pinned `SHOWS` header with live count, click-to-fly event cards, dimmed past events, and one-click **+ Google Calendar** links in both the feed and map popups.
 - **Automated Monthly & On-Push Updates:** A GitHub Actions workflow runs dedicated Google Search–grounded lookups per artist on the 1st of every month and whenever `artists.yml` is updated, geocoding new venues via OpenStreetMap Nominatim and archiving past dates into `events.json`.
 
 ## Repository Structure
