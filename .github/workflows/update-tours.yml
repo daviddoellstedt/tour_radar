@@ -13,6 +13,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   update-tours:
@@ -34,7 +35,11 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python update_tours.py
 
+      - name: Validate updated events.json
+        run: python tests/validate_data.py
+
       - name: Commit updated events.json (keep-alive heartbeat)
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -42,7 +47,15 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "chore: update tour radar schedule & heartbeat ($(date -u +'%Y-%m-%d'))"
             git push
+            echo "updated=true" >> "$GITHUB_OUTPUT"
           else
             git commit --allow-empty -m "chore: keep-alive heartbeat ($(date -u +'%Y-%m-%d'))"
             git push
+            echo "updated=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Trigger CI workflow
+        if: steps.commit.outputs.updated == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run ci.yml --ref main
