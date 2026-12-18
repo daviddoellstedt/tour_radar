@@ -1,7 +1,7 @@
 {
   "year": 2027,
-  "last_checked": "2026-12-17T07:25:42Z",
-  "last_updated": "2026-12-17T07:25:42Z",
+  "last_checked": "2026-12-18T06:09:04Z",
+  "last_updated": "2026-12-18T06:09:04Z",
   "artists": {
     "RÜFÜS DU SOL": {
       "color": "#38BDF8",
@@ -117,6 +117,16 @@
       "color": "#EF4444",
       "status": "active",
       "note": "Rampa has several confirmed 2027 appearances, including club shows in Thailand and the US, as well as a major open-air event in London with &ME."
+    },
+    "Justice": {
+      "color": "#14B8A6",
+      "status": "active",
+      "note": "Justice has announced appearances at major festivals in 2027, including Coachella and Lightning in a Bottle. No standalone headline tour dates have been confirmed for 2027 at this time."
+    },
+    "NEIL FRANCES": {
+      "color": "#8B5CF6",
+      "status": "tba",
+      "note": "There are currently no announced tour dates for the electronic duo NEIL FRANCES for the 2027 calendar year. Please note that search results for 'Neal Francis' (a different artist) often appear in queries for 'NEIL FRANCES'; these have been excluded."
     }
   },
   "events": [
@@ -1913,6 +1923,21 @@
       "source_url": "https://www.musicfestivalwizard.com/festivals/coachella-2027/"
     },
     {
+      "id": "coachella-2027-04-09",
+      "artist": "Justice",
+      "date": "2027-04-09",
+      "end_date": "2027-04-11",
+      "display_date": "Apr 9–11, 2027",
+      "city": "Indio",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Music Festival - Weekend 1",
+      "lat": 33.6803,
+      "lng": -116.2367,
+      "crossover": "",
+      "source_url": "https://www.musicfestivalwizard.com/festivals/coachella-2027/"
+    },
+    {
       "id": "paw-2027-04-09-20",
       "artist": "PAWSA",
       "date": "2027-04-09",
@@ -1983,6 +2008,21 @@
       "lat": 33.676,
       "lng": -116.2372,
       "crossover": "Coachella",
+      "source_url": "https://www.musicfestivalwizard.com/festivals/coachella-2027/"
+    },
+    {
+      "id": "coachella-2027-04-16",
+      "artist": "Justice",
+      "date": "2027-04-16",
+      "end_date": "2027-04-18",
+      "display_date": "Apr 16–18, 2027",
+      "city": "Indio",
+      "country": "United States",
+      "venue": "Empire Polo Club",
+      "event_name": "Coachella Music Festival - Weekend 2",
+      "lat": 33.6803,
+      "lng": -116.2367,
+      "crossover": "",
       "source_url": "https://www.musicfestivalwizard.com/festivals/coachella-2027/"
     },
     {
@@ -2073,6 +2113,21 @@
       "lng": 8.5325,
       "crossover": "Reznik",
       "source_url": "https://keinemusik.com/dates/"
+    },
+    {
+      "id": "lightning-in-a-bottle-2027-05-26",
+      "artist": "Justice",
+      "date": "2027-05-26",
+      "end_date": "2027-05-30",
+      "display_date": "May 26–30, 2027",
+      "city": "Bakersfield",
+      "country": "United States",
+      "venue": "Buena Vista Lake",
+      "event_name": "Lightning in a Bottle Festival 2027",
+      "lat": 35.2136,
+      "lng": -119.2715,
+      "crossover": "",
+      "source_url": "https://justice.church/"
     },
     {
       "id": "who-2027-05-28",
